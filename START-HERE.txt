@@ -1,0 +1,26 @@
+PIXELTORONTO — HARBOURFRONT
+Offline demo and editable source
+
+PLAY
+Open PixelToronto.html in a WebGL-enabled desktop browser. No installation, server, account or network connection is needed. Use the same browser and file path to keep local progress. Private browsing and some local-file settings may prevent persistence. Test on the presentation laptop ahead of time. Use Settings > Performance mode for slower devices.
+
+WASD or arrows to walk, Shift to run, drag to rotate and scroll to zoom. E or the gold button interacts. Press M for fast travel and camera shortcuts, Q for the journal, R for rewards, P for pitch mode and Escape for menu. On a phone use the lower-left joystick and tap controls. Tap the avatar for customization. The map is north-up even if you turn the camera. Choose City view to reset orientation. Exit shop using the top-left button.
+
+ONE-MINUTE REHEARSAL
+0–10 seconds. Show the neighbourhood. “We turn local storefronts into stories people can play.”
+10–20. Pitch mode > Start pitch. Talk to June with E and accept the sponsored quest. This jumps past the outdoor search.
+20–30. Pick Flour, Butter, Honey. “The puzzle introduces the bakery’s signature ingredients.”
+30–45. Claim reward > In-store checkout > Confirm demo purchase. “One single-use code connects this visit to a simulated $6 sale.”
+45–60. See live analytics. Show the one redemption and the sales total. “This shows a purchase tied to the offer. A pilot would test how many sales were additional.” The $150 ad spend is illustrative. Sample history is separate from your playthrough.
+Close the report, then Pitch controls > Reset pitch to repeat or Resume regular game to return. Timing depends on delivery.
+
+REGULAR PLAY
+Visit the three shops directly from the map. Follow the gold markers and press E at each clue. Check the journal for hints. For the bakery, collect the sign, west flower bed and east bench pages. For the studio, visit the bench, sign and flowers, then unlock the chest in that order. Return to the relevant owner. At the café, repeat three orders in sequence before timeout. The wallet stores each reward. Try the simulated online shop or enter a claimed code in the correct shop's portal to validate and redeem. A save represents one player with one offer per shop.
+
+SCOPE
+Original procedural miniature city with three interiors, animated traffic, pedestrians, boats, lighting presets, avatar options, a simulated friend, three quests, achievements, coupons, local checkout and live session metrics. Merchant tools include pausing new starts, code validation, stock and illustrative 7/30-day comparisons. Visits count shop entries, including fast travel. A site referral counts an online checkout opening. Switching to pitch mode creates a fresh example.
+All partners and purchases are fictional. No backend, authentication, real multiplayer, real chat, anti-fraud guarantees, payment processing or cross-device QR scanner. The QR encodes a demo identifier. This is a compact stylized map with simplified architecture, camera, collisions and animations. No full Toronto geography, true reflections, weather simulation, extensive seasonal content, cooperative missions, rich NPC portraits or live sales integrations. Daily and weekly highlights rotate existing quests. There is no sound. Trial results are local and resettable.
+Tested in offline Chromium including quest logic, pitch checkout, duplicate rejection and save reload. Phone layout inspected via browser emulation. Physical devices, all browsers, all input combinations and sustained performance were not verified.
+
+EDIT
+Open game/index.html to play the split-source version. Edit game/world.js for models and game/play.js for interactions. CSS and HUD live in game/index.html. Run python3 pack.py from the extracted folder to regenerate the single-file build. Bundled libraries are Three.js r160 and qrcode-generator 1.4.4. See game/THREE-LICENSE and qrcode.js for credits.
