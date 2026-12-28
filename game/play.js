@@ -1,119 +1,212 @@
-const fresh=()=>({x:0,z:5,name:'Alex',shirt:'#de472b',hair:'#3c2524',skin:'#ffc092',style:0,cap:true,room:-1,fast:false,time:0,low:false,friend:false,stats:xs.map(()=>({visits:0,stage:0,claim:0,refs:0,paid:0,paused:false}))})
-let s=fresh();try{s=JSON.parse(localStorage.ptgame3)||s}catch{}
-let player,buddy,keys={},zoom=1,yaw=0,joy=[0,0],timer,toast,focusId=0,period=7,active=-1,mode=false,elapsed=0,walk=0,seat=false
-const names=['The missing recipe','Morning rush','Harbourfront treasure trail'],owners=['June','Theo','Mira'],rewards=['Free pastry with a drink','Free size upgrade','20% off a print'],products=['Honey latte','Cappuccino','Waterfront print'],prices=[6,5,20],places=[[-6,6,'Harbourfront sign'],[15,9,'east bench'],[-18,5.8,'west flower bed']],route=[[0,2,1],[],[1,0,2]]
-function save(){try{localStorage.ptgame3=JSON.stringify(s)}catch{}}
+const fresh=()=>({x:0,z:5,name:'Maya',iris:'#75462c',shirt:'#ce4050',hair:'#3c2524',skin:'#ffc092',style:1,cap:false,accent:'#ffc85a',pants:'#344565',shoes:'#ce4050',accessory:0,bag:true,room:-1,fast:false,weather:0,season:1,live:false,volume:.23,clothes:0,time:3,low:false,friend:false,coins:0,tx:[],items:[],questDay:{},lastVisit:'',stats:xs.map(()=>({visits:0,stage:0,claim:0,refs:0,paid:0,paused:false}))})
+let s=fresh();try{s={...s,...JSON.parse(localStorage.ptgame3)};if(s.name==="Alex"&&s.shirt==="#de472b"&&!s.style&&s.cap) Object.assign(s,{name:"Maya",style:1,cap:false,accent:'#ffc85a',pants:'#344565',shoes:'#ce4050',accessory:0,bag:true,shirt:"#ce4050"})}catch{}
+if(s.fast){
+ try{let stored=JSON.parse(localStorage.ptPrior);s={...fresh(),...stored}}catch{s=fresh()}
+}
+function extendSave(){s.stats=fresh().stats.map((empty,i)=>({...empty,...s.stats[i],paused:false}))}
+extendSave()
+let player,buddy,keys={},zoom=1,yaw=0,joy=[0,0],timer,toast,focusId=0,period=7,active=-1,mode=false,elapsed=0,seat=false
+const names=['The ferry order','Perfect pour','Postcard rescue','Petal parade','Signal school'],owners=['June','Theo','Mira','Asha','Finn'],rewards=['1 free Classic cinnamon sugar pastry (regular) with any drink','1 free size upgrade, 12 oz to 16 oz, on a latte or flat white','20% off 1 waterfront art print (8 × 10 in)','1 complimentary red rose stem (about 50 cm)','1 folded pocket harbour chart (A5)'],products=['Honey latte','Cappuccino','Waterfront print','Bouquet','Compass'],prices=[6,5,20,12,12]
+function save(){try{localStorage.ptgame3=JSON.stringify(taxiTrip?{...s,x:taxiStops[taxiTrip.from][1],z:taxiStops[taxiTrip.from][2]}:aboard?{...s,x:stopsX[stopIndex],z:-12}:sailing?{...s,x:24,z:36}:liftMode?{...s,x:-46,z:-57}:driving?{...s,z:-12.2}:seat?{...s,z:s.z+.55}:s)}catch{}}
 function msg(txt){$('notice').textContent=txt;$('notice').hidden=false;clearTimeout(toast);toast=setTimeout(()=>$('notice').hidden=true,2200)}
 function btn(t,a,c=''){return '<button class="'+c+'" onclick="'+a+'">'+t+'</button>'}
-function pop(t,h,k='PixelToronto',big=false){keys={};joy=[0,0];clearInterval(timer);$('notice').hidden=true;$('shade').hidden=false;$('panel').className=big?'big':'';$('panel').innerHTML=btn('×','closeUI()','close')+'<small>'+k+'</small><h1>'+t+'</h1>'+h;$('panel').scrollTop=0}
+function pop(t,h,k='PixelToronto',big=false){if(chatOpen())toggleChat(false);keys={};joy=[0,0];clearInterval(timer);$('notice').hidden=true;$('shade').hidden=false;$('panel').className=big?'big':'';$('panel').innerHTML=btn('×','closeUI()','close')+'<small>'+k+'</small><h1>'+t+'</h1>'+h;$('panel').scrollTop=0}
 function openUI(){return !$('shade').hidden}
 function closeUI(){$('shade').hidden=true;clearInterval(timer);update()}
-function rebuild(){if(player){scene.remove(player);player.traverse(n=>{if(n.isInstancedMesh)n.dispose()})}player=person(scene,s.shirt,s.hair,s.skin,s.style,s.cap);bake()
-let c=$('avatar').getContext('2d');for(let [x,y,w,h,col] of [[0,0,40,44,'#f4c265'],[9,7,22,26,s.skin],[6,6,28,9,s.hair],[6,14,5,8,s.hair],[13,20,3,4,iron],[25,20,3,4,iron],[6,33,28,11,s.shirt]]){c.fillStyle=col;c.fillRect(x,y,w,h)}if(s.cap){c.fillStyle=s.shirt;c.fillRect(4,4,32,6)}}
+function rebuild(){if(player){scene.remove(player);player.traverse(n=>{if(n.isInstancedMesh)n.dispose()})}player=person(scene,s.shirt,s.hair,s.skin,s.style,s.cap,true,s);player.scale.setScalar(.81);player.rotation.y=Math.PI;bake();makeViewHands()
+drawPortrait()
+}
 function done(){return s.stats.filter(a=>a.code).length}
-function target(){let i=s.stats.findIndex((a,j)=>a.stage&&!a.code&&j!=1&&a.stage<=3&&!s.fast);if(i>=0)return [...places[route[i][s.stats[i].stage-1]],i];i=s.stats.findIndex(a=>a.stage&&!a.code);if(i<0)i=s.stats.findIndex(a=>!a.code&&!a.paused);if(i<0)return null;return [xs[i],-2.7,shops[i],i]}
-function update(){save();town.visible=s.room<0;inside.visible=!town.visible;rooms.forEach((g,i)=>g.visible=s.room==i);$('who').textContent=s.name;$('level').textContent='Lv '+(1+done())+'   '+done()*100+' XP';$('fill').style.width=10+done()*30+'%';$('demo').textContent=s.fast?'▷  Pitch controls':'▷  Pitch mode'
-$('exit').hidden=s.room<0;let a=target();$('track').innerHTML='<small>'+(a?names[a[3]]:'District complete')+'</small>'+(a?'◇  '+a[2]:'View journal');resize()}
-function go(i){seat=false;s.room=i;s.x=0;s.z=3.6;yaw=0;zoom=1;s.stats[i].visits++;closeUI();msg('Meet '+owners[i]+' • E to interact')}
-function leave(){let i=s.room;if(i<0)return;s.room=-1;s.x=xs[i];s.z=-2;zoom=1;yaw=0;closeUI()}
-function menu(){pop('PixelToronto','<div class=grid>'+['Explore','Map','Quests','Rewards','Achievements','Character','Friends','Settings','Merchant portal','Pitch mode'].map((t,i)=>btn(t,['closeUI()','atlas()','journal()','wallet()','awards()','profile()','friends()','settings()','merchant()','present()'][i])).join('')+'</div><p>Move with WASD or arrows. Hold Shift to run. Drag the scene to look around, scroll to zoom. E interacts. Esc pauses or resumes.</p>','Harbourfront / Paused')}
-function profile(){pop('Your character','<label>Display name <input id=nm maxlength=13></label><p>Hair <input id=hair type=color value="'+s.hair+'"> Skin <input id=skin type=color value="'+s.skin+'"> Jacket <input id=shirt type=color value="'+s.shirt+'"></p><select id=style><option>Short cut</option><option>Long bob</option></select> <label><input id=hat type=checkbox> Cap</label><p>'+btn('Save look','dress()','gold')+(done()?btn('Wear gold jacket','$(\'shirt\').value=\'#f7b125\''):'Finish a quest to unlock gold.')+'</p>');$('nm').value=s.name;$('style').selectedIndex=s.style;$('hat').checked=s.cap}
-function dress(){s.name=$('nm').value.trim()||'Alex';for(let k of ['skin','hair','shirt'])s[k]=$(k).value;s.style=$('style').selectedIndex;s.cap=$('hat').checked;rebuild();closeUI()}
-function settings(){pop('Settings','<p>Waterfront lighting</p>'+['Day','Sunset','Night','Cycle'].map((a,i)=>btn(a,'s.time='+i+';closeUI()',s.time==i?'gold':'')).join('')+'<hr>'+btn(s.low?'Enable shadows':'Performance mode','s.low=!s.low;closeUI()')+btn('Fullscreen','full()')+btn('Reset game','resetAsk()'))}
+function target(){
+ if(raceDeadline)return [-27,16,"West pier",0]
+ let i=s.stats.findIndex(a=>a.stage&&!a.code)
+ if(i<0)i=s.stats.findIndex(a=>!a.code&&!a.paused)
+ if(i>=0&&s.stats[i].stage===2)return [...stops[i],i]
+ return i<0?null:[xs[i],-2.7,shops[i],i]
+}
+function update(){town.visible=s.room<0;inside.visible=!town.visible;if(!seat&&!driving&&!sailing&&!liftMode&&!aboard)recover();save();rooms.forEach((g,i)=>g.visible=s.room==i);$('who').textContent=s.name;$('level').textContent='Lv '+(1+done())+'   '+done()*100+' XP';$('fill').style.width=10+done()*30+'%';$('demo').textContent=s.fast?'▷  Demo controls':'▷  Play demo'
+$('exit').hidden=s.room<0;coinHud();let a=target();$('track').innerHTML='<small>'+(a?names[a[3]]:'District complete')+'</small>'+(a?a[2]:'View journal');resize()}
+function go(i){cue("door");resetView();seat=false;s.room=i;s.x=-1.12;s.z=2.1;yaw=0;zoom=1;s.stats[i].visits++;closeUI();player.rotation.y=Math.PI}
+function leave(){resetView();let i=s.room;if(i<0)return;s.room=-1;s.x=xs[i];s.z=-2;player.rotation.y=0;zoom=1;yaw=0;closeUI()}
+function settings(){pop('Settings',btn('Lighting','lightingMenu()')+btn(s.muted?'Unmute sound':'Mute sound','s.muted=!s.muted;setVolume();save();settings()')+btn('Sound test','testSound()')+liveSetting()+seasonSettings()+'<p>Weather</p>'+weatherLabels.map((a,i)=>btn(a,'s.weather='+i+';closeUI()',s.weather===i?'gold':'')).join('')+'<p>Time of day</p>'+['Day','Sunset','Night','Cycle'].map((a,i)=>btn(a,'s.time='+i+';closeUI()',s.time==i?'gold':'')).join('')+'<hr>'+btn(s.low?'Enable shadows':'Performance mode','s.low=!s.low;closeUI()')+btn('Fullscreen','full()')+btn('Reset game','resetAsk()')+'<p class="fine">'+DISCLAIMER+'</p>')}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>msg('Use browser fullscreen'));else msg('Use browser fullscreen')}
-function friends(){pop('Meet Sam','<p>Sam is a simulated companion. Invite Sam to walk with you and share quest hints.</p>'+btn(s.friend?'End walk':'Invite Sam','s.friend=!s.friend;closeUI()')+btn('Wave','wave=1;closeUI();msg(\'You wave to the neighbourhood\')')+btn('Need a clue?','closeUI();msg(\'Sam: Check your map for the gold circle.\')'))}
-function awards(){let day=Math.floor(Date.now()/86400000);pop('Harbourfront '+done()+'/3',names.map((n,i)=>'<p>'+ (s.stats[i].code?'★ '+['Honey pin','Coffee bean pin','Art collector pin'][i]:'◇ '+n)+'</p>').join('')+'<hr>Daily spotlight — '+shops[day%3]+'<p>Weekly featured quest — '+names[Math.floor(day/7)%3]+'</p>'+btn('Open journal','journal()'))}
-function drawMap(el,large){let c=el.getContext('2d'),w=el.width,h=el.height,X=x=>(x+32)*w/64,Y=z=>(z+11)*h/31
-c.fillStyle='#dbd1b6';c.fillRect(0,0,w,h);c.fillStyle='#55a6be';c.fillRect(0,Y(14),w,h);c.fillStyle='#ba8c66';c.fillRect(0,Y(7),w,Y(14)-Y(7));c.fillStyle='#fff2d6';for(let x of [-21,-7,7,21])c.fillRect(X(x)-6,0,12,Y(7));c.fillRect(0,Y(0),w,10)
-xs.forEach((x,i)=>{c.fillStyle=tones[i];c.fillRect(X(x-5),Y(-10),w*.16,h*.22);c.fillStyle='white';c.textAlign='center';c.font='bold '+(large?17:20)+'px Arial';c.fillText(large?shops[i]:i+1,X(x),Y(-5.4))})
-function dot(x,z,col,r){c.beginPath();c.arc(X(x),Y(z),r,0,7);c.fillStyle=col;c.fill();c.lineWidth=3;c.strokeStyle=iron;c.stroke()}
-for(let x of [-27,-19,-10,10,19,27])dot(x,4,'#78a764',7)
-let a=target();if(a)dot(a[0],a[1],'#ffd234',11);dot(s.room<0?s.x:xs[s.room],s.room<0?s.z:-3,'#fff',7)}
-function lake(){s.room=-1;s.x=0;s.z=11.35;seat=false;yaw=Math.PI;zoom=.8;closeUI()}
-function atlas(){pop('Harbourfront','<canvas id=map width=840 height=370></canvas><p>White = you　 Gold = objective　 North is up</p>'+shops.map((a,i)=>btn((i+1)+' · '+a,'go('+i+')')).join('')+btn('Lake view','lake()')+btn('City view','s.room=-1;s.x=0;s.z=5;yaw=0;zoom=1;closeUI()')+'<p>Choose a shop to enter directly.</p>','Queens Quay / Fast travel',true);drawMap($('map'),true)}
-function journal(){pop('Quest journal',names.map((a,i)=>'<h3>'+a+'</h3>'+shops[i]+' · '+(s.stats[i].code?'Complete':s.stats[i].stage?'In progress':'Available')+' '+btn('Visit','go('+i+')')).join('')+'<hr>'+clue()+'<p>'+btn('Open map','atlas()')+btn('Collection','awards()')+'</p>')}
-function clue(){let a=target();if(!a)return 'All souvenirs collected.';let i=a[3],j=s.stats[i].stage-1;return j>=0&&j<3&&!s.fast&&i!==1?(i?'Objects':'Recipe pages')+' '+j+'/3. '+(['Look for the blue sign beside a lamp.','Where can you sit east of the bakery?','Find flowers on the west side.'][route[i][j]]):'Meet '+owners[i]+' at '+shops[i]+'.'}
-function talk(i){let a=s.stats[i];if(a.code)return wallet(i)
-if(!a.stage)return pop(owners[i]+' at '+shops[i],'<p>'+['“The wind scattered my recipe! Will you help recover the pages and put my honey buns back on the menu?”','“Morning rush! Can you make the drinks in order before the clock runs out?”','“I hid pieces of my new Toronto print along the shore. Follow the clues and open my chest.”'][i]+'</p><b>'+names[i]+'</b><p>Earn '+rewards[i].toLowerCase()+'.</p>'+(a.paused?'Campaign paused':btn('Accept quest','start('+i+')','gold'))+btn('Maybe later','closeUI()'),'Sponsored quest / Fictional partner')
-if(i!=1&&a.stage<4&&!s.fast){pop('Follow the clues',clue()+'<p>'+btn('Go outside','leave()','gold')+'</p>');return}
-puzzle(i)}
-function start(i){s.stats[i].stage=1;update();if(s.fast||i===1)puzzle(i);else{leave();msg(clue())}}
-let seq,progress,round
-function puzzle(i){progress=0;round=0;order(i);if(i===1){let sec=s.fast?25:45;$('secs').textContent=sec;timer=setInterval(()=>{if(--sec<1)pop('Time’s up',btn('Try again','puzzle(1)','gold'));else $('secs').textContent=sec},1000)}}
-function order(i){seq=i===1?[['Espresso','Milk','Foam'],['Ice','Milk','Espresso'],['Espresso','Foam','Cocoa']][round]:i?['Bench','Sign','Flowers']:['Flour','Butter','Honey'];let prompt=i===0?'Start with the dry base. Rub in the fat. Finish with the sweet drizzle.':i===1?'Order '+(round+1)+' / '+(s.fast?1:3)+' · '+seq.join(' → '):'Unlock the chest in route order. First a place to rest, then directions, finally a bloom.'
-let h='<p>'+prompt+'</p><h3 id=slots>_　 _　 _</h3>'+[1,2,0].map(n=>btn(seq[n],'choose('+i+','+n+',this)')).join('')+'<p id=hint>Choose in order.</p>'
-if(!round)pop(names[i],(i===1?'<b id=secs></b> seconds':'')+'<div id=order>'+h+'</div>',owners[i]+' / '+shops[i]);else $('order').innerHTML=h}
-function choose(i,n,b){if(n!==progress){$('hint').textContent='Try another choice. Your progress is safe.';return}b.disabled=true;b.style.opacity=.35;$('slots').textContent=seq.slice(0,++progress).join(' → ');$('hint').textContent='Correct!'
-if(progress<3)return;if(i===1&&!s.fast&&++round<3){progress=0;order(i);return}
-let a=s.stats[i];if(a.code)return;a.stage=5;a.code='PT-'+Array.from(crypto.getRandomValues(new Uint8Array(5)),v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();a.exp=Date.now()+7*86400000;update();pop('Quest complete!','<p>'+rewards[i]+'</p>'+btn('Claim reward','wallet('+i+')','gold')+btn('Continue exploring','leave()'),' +100 XP / Souvenir unlocked');$('panel').animate([{transform:'scale(.82)'},{transform:'scale(1)'}],300)}
-function valid(a){return a.code&&!a.paid&&Date.now()<a.exp}
-function wallet(i){if(i==null)return pop('Reward wallet',shops.map((n,j)=>'<p>'+n+' '+(s.stats[j].code?btn(s.stats[j].paid?'Used':valid(s.stats[j])?'View reward':'Expired','wallet('+j+')'):' · Locked')+'</p>').join('')+btn('View quests','journal()'))
-let a=s.stats[i],qr=qrcode(0,'M');qr.addData(a.code);qr.make();a.claim=1;save();pop(shops[i],'<div class=ticket><b>'+rewards[i]+'</b>'+qr.createImgTag(4,12)+'<code>'+a.code+'</code><p>One use · Expires '+new Date(a.exp).toLocaleDateString()+'</p></div><p>Simulation only. No cash value.</p>'+(valid(a)?btn('In-store checkout','checkout('+i+',0)','gold')+btn('Online shop','checkout('+i+',1)'):a.paid?'Redeemed':'Expired')+btn('Merchant portal','merchant('+i+')'),'Demo coupon')}
-function checkout(i,web){let a=s.stats[i];if(!valid(a))return wallet(i);if(web)a.refs++;save();pop(web?'Online shop':'Merchant confirmation','<b>'+products[i]+' · CAD $'+(i===2?25:prices[i])+'</b><p>'+rewards[i]+'</p>Demo total $'+prices[i]+'<p><input id=code value="'+a.code+'"></p>'+btn('Confirm demo purchase','redeem('+i+')','gold'),shops[i])}
-function redeem(i){let a=s.stats[i];if(!valid(a)||$('code').value.trim()!==a.code)return msg('Code invalid, expired or already used.');a.paid=prices[i];save();pop('Coupon redeemed','<p>1 demo purchase · CAD $'+a.paid+'</p><p>Redemptions 0 → 1. The code is now closed.</p>'+btn('See live analytics','merchant('+i+')','gold')+btn('Wallet','wallet()'),'Merchant confirmed / Simulation')}
-function merchant(i=0){let a=s.stats[i],v=+!!a.visits,b=+!!a.stage,f=+!!a.code,r=+!!a.paid
-let info={'Visits':a.visits,'Unique players':v,'Starts':b,'Completions':f,'Finish rate':b?f*100+'%':'—','Claims':a.claim,'Redemptions':r,'Use rate':a.claim?r*100+'%':'—','Site referrals':a.refs,'Purchases':r,'Sales CAD':'$'+a.paid,'ROAS':(a.paid/150).toFixed(2)+'×'}
-pop('Merchant portal',shops.map((t,j)=>btn(t,'merchant('+j+')',i==j?'gold':'')).join('')+'<p>Local playthrough · Fictional $150 spend · Sales ÷ spend = ROAS</p><div class=grid>'+Object.entries(info).map(([k,v])=>'<div class=stat><small>'+k+'</small><strong>'+v+'</strong></div>').join('')+'</div><p>Reward stock '+(1-f)+'/1 · '+btn(a.paused?'Resume starts':'Pause new starts','s.stats['+i+'].paused=!s.stats['+i+'].paused;save();merchant('+i+')')+'</p><input placeholder="Enter demo code" id=code>'+btn('Validate & redeem $'+prices[i],'redeem('+i+')','ink')+'<hr><b>Sample history · Redemptions</b> '+[7,30].map(n=>btn(n+' days','period='+n+';merchant('+i+')',n==period?'gold':'')).join('')+shops.map((t,j)=>{let count=(period==7?[12,16,9]:[58,61,47])[j];return '<div>'+t+' — '+count+'</div><button aria-label="View '+t+'" style="display:block;padding:5px;width:'+count/(period==7?18:65)*100+'%;background:'+tones[j]+'" onclick="merchant('+j+')"></button>'}).join('')+'<p>Illustrative figures only. Live totals above start at zero per save.</p>','PixelToronto / Campaigns',true)}
-function present(){pop('Pitch mode',s.fast?btn('Enter bakery','go(0)','gold')+btn('Live report','merchant()')+btn('Reset pitch','pitch()')+btn('Resume regular game','resume()'):'<p>Try a one-minute walkthrough with short puzzles and a separate save. Enter the bakery, press E, solve the recipe, then test checkout.</p>'+btn('Start pitch','pitch()','gold'),'Presentation controls')}
+function friends(){pop('Meet Sam','<p>Sam knows the best shortcuts along the lake. Invite Sam to walk with you or ask about your next stop.</p>'+btn(s.friend?'End walk':'Invite Sam','s.friend=!s.friend;closeUI()')+btn('Chat with Sam','localChat(localNames[0],0)')+btn('Wave','closeUI();gesture(1);msg(\'You wave to the neighbourhood\')')+btn('Cheer','closeUI();gesture(2)')+btn('Need a clue?','closeUI();msg(\'Sam: Check your map for the gold circle.\')'))}
+function awards(){pop('Harbourfront '+done()+'/5',btn('My postcards','postcards()')+'<p>'+festivals.filter((n,i)=>s.badges?.[i]).map(n=>'★ '+n).join(' · ')+'</p>'+names.map((n,i)=>'<p>'+ (s.stats[i].code?'★ '+['Honey pin','Coffee bean pin','Art collector pin','Garden pin','Sailing pin'][i]:'◇ '+n)+'</p>').join('')+'<hr><p>First visit each day: +25 Harbour Coins.</p>'+btn('Open journal','journal()'))}
+function drawMap(el,large){
+ const c=el.getContext('2d'),w=el.width,h=el.height,X=x=>(x+84)*w/182,Y=z=>(z+70)*h/132
+ function rect(x,z,dx,dz,col){c.fillStyle=col;c.fillRect(X(x),Y(z),dx*w/182,dz*h/132)}
+ function dot(x,z,col,r){c.beginPath();c.arc(X(x),Y(z),r,0,7);c.fillStyle=col;c.fill();c.lineWidth=2;c.strokeStyle=iron;c.stroke()}
+ function label(x,z,txt,col=iron){if(!large)return;c.fillStyle=col;c.font='bold 13px Arial';c.textAlign='center';c.fillText(txt,X(x),Y(z))}
+ rect(-84,-70,182,132,'#65adc0');rect(-84,-70,182,84,'#e7d2ae');rect(-84,-21,182,8,'#626f7a')
+ rect(-84,-70,182,46,'#a6ada7');rect(-52,-64,13.5,41,cream);dot(-46,-63,iron,5)
+ label(-46,-53,'CN Tower');label(76,-4,s.season===3?'Winter market':'East market');rect(62,14,36,13,'#95ba71')
+ dot(yacht.position.x,yacht.position.z,cream,5)
+ if(s.stats[4].stage===2)for(let g of buoyRun)dot(g.position.x,g.position.z,yellow,4)
+ rect(-32,6.5,64,7.5,'#c7966a');rect(-13,.5,6,14,'#65adc0');dot(taxi.position.x,taxi.position.z,yellow,4)
+ rect(-7,14,69,13,'#99bd77');rect(31.5,-10,30.5,25,'#99bd77')
+ for(let [x,z,dx,dz] of [[-7,23,69,3],[32,5,30,3],[33,-10,3,16],[57,-10,3,33],[0,14,3,9],[18,14,3,9],[41,8,3,15]])rect(x,z,dx,dz,cream)
+ rect(-27.7,13,1.4,15,wood);rect(23.3,26,1.4,13,wood)
+ for(let x of crossings)rect(x-1.5,-21,3,8,'#dad9c6')
+ for(let g of foliage)dot(g.position.x,g.position.z,'#64934d',large?5:2)
+ xs.forEach((x,i)=>{rect(x-5,-11.5,10,7,tones[i]);c.textAlign='center';c.fillStyle=cream;c.font='bold '+(large?11:15)+'px Arial';c.fillText(i+1,X(x),Y(-7),w*.05)})
+ label(21,-16,'QUEENS QUAY W',cream);label(46,1,'Harbour Square Park');label(5,21,'Sundial Folly');label(10,35,'LAKE ONTARIO');label(-10,12,'York St Slip')
+ dot(5,24.75,'#866448',5);rect(auto.position.x-2,-18.6,4,2.3,'#df5036')
+ let a=target();if(a)dot(a[0],a[1],yellow,8)
+ dot(s.room<0?s.x:xs[s.room],s.room<0?s.z:-3,cream,7)
+}
+function skylineView(){
+ overlook(-27,26,-.05,-.39)
+ first=true;$('pov').textContent='Third person'
+}
+function lake(){resetView();s.room=-1;s.x=0;s.z=11.35;seat=false;yaw=Math.PI;zoom=.8;closeUI()}
+function overlook(x,z,angle,elevation){
+ resetView();s.room=-1;s.x=x;s.z=z;yaw=angle;tilt=elevation;zoom=.64;closeUI()
+}
+function atlas(){pop('Harbourfront','<canvas id=map width=840 height=370></canvas><p>White = you　 Gold = objective　 North is up</p>'+shops.map((a,i)=>btn((i+1)+' · '+a,'go('+i+')')).join('')+btn('York Street Slip','overlook(-5.74,5,1.95,.24)')+btn('Water taxi','taxiMenu(taxiDock)','gold')+btn('Queens Quay','overlook(-21,-10.8,0,-.19)')+btn('Yacht','boardYacht()','gold')+btn('CN Tower','visitTower()')+btn('Skyline view','skylineView()')+btn('Ride 509','boardTram(2)')+btn(festivals[s.season],'festival()','gold')+btn(s.season===3?'Winter market':'East market','overlook(70,6,-.29,.16)')+btn('Park','overlook(43,8,0,.15)')+btn('Sundial Folly','overlook(5,18,Math.PI,.14)')+btn(driving?'Park car':'Drive car','enterCar();closeUI()','gold')+btn('Lake view','lake()')+btn('City view','resetView();s.room=-1;s.x=0;s.z=5;yaw=0;zoom=1;closeUI()')+'<p>Choose a shop to enter directly.</p>','Queens Quay / Fast travel',true);drawMap($('map'),true)}
+function journal(){pop('Quest journal',(s.geeseSeen?'<p>Field notes · Canada goose spotted</p>':'')+names.map((a,i)=>'<h3>'+a+'</h3>'+shops[i]+' · '+(s.stats[i].code?'Complete':s.stats[i].stage?'In progress':'Available')+' '+btn('Visit','go('+i+')')).join('')+'<hr>'+clue()+'<p>'+btn('Open map','atlas()')+btn('My journal','memories()')+btn('Badges','awards()')+'</p>')}
+function clue(){let a=target();return a&&s.stats[a[3]].stage===2?tasks[a[3]]:a?'Meet '+owners[a[3]]+' at '+a[2]+'.':'All souvenirs collected.'}
 let prior
-function pitch(){if(!s.fast){prior=structuredClone(s);try{localStorage.ptPrior=JSON.stringify(s)}catch{}}s=fresh();s.fast=true;restart();go(0)}
-function resume(){try{prior=prior||JSON.parse(localStorage.ptPrior)}catch{}s=prior||fresh();restart()}
+function pitch(){if(!s.fast){prior=structuredClone(s);try{localStorage.ptPrior=JSON.stringify(s)}catch{}}s={...fresh(),...lookOf(s),volume:s.volume,muted:s.muted,season:s.season,weather:s.weather,time:s.live?s.time:0,low:s.low,welcomed:s.welcomed,live:s.live,liveClock:s.liveClock};s.fast=true;s.coins=300;s.lastVisit=today();restart();go(0)}
+function resume(){try{prior=prior||JSON.parse(localStorage.ptPrior)}catch{}s={...fresh(),...prior};restart()}
 function resetAsk(){pop('Reset this save?',btn('Clear progress','s=fresh();restart()')+btn('Cancel','closeUI()'))}
-function restart(){seat=false;zoom=1;yaw=0;rebuild();closeUI()}
-let near='',action,goal, wave=0
+function restart(){extendSave();resetView();seat=false;zoom=1;yaw=0;rebuild();closeUI()}
+let near='',action,goal
 function distance(x,z){return Math.hypot(s.x-x,s.z-z)}
 function proximity(){
 let a=target();goal=a;near='Open map';action=atlas
-if(s.room>=0){near=s.z>4.8?'Exit shop':'Talk to '+owners[s.room];action=s.z>4.8?leave:()=>talk(s.room)}
+if(s.room>=0){near=s.z>4.8?'Exit shop':s.stats[s.room].code&&!s.stats[s.room].paid?'Redeem with '+owners[s.room]:'Talk to '+owners[s.room];action=s.z>4.8?leave:()=>talk(s.room)}
 else{
 for(let [i,x] of xs.entries())if(distance(x,-3)<3.5){near='Enter '+shops[i];action=()=>go(i)}
-for(let x of [-24,-13,-6,6,13,24])if(distance(x+Math.sign(x)*2,8)<1.96){near=seat?'Stand up':'Sit down';action=()=>{seat=!seat;if(seat){s.x=x+Math.sign(x)*2;s.z=8.54}}}
-if(a&&distance(a[0],a[1])<2.35&&a[2]!=shops[a[3]]){near='Collect clue';action=()=>{s.stats[a[3]].stage++;update();msg(clue());proximity()}}
+for(let x of [-26,-17,-5,8.56,15,26]){
+ if(distance(x,8)>1.86)continue
+ if(x===8.56&&!seat&&distance(7.43,8.34)<1.16)continue
+ near=seat?'Stand up':'Sit down'
+ action=()=>{
+  if(seat){stand();return}
+  seat=true;s.x=x;s.z=8.54;player.rotation.y=0
+ }
 }
-$('act').textContent='E  ·  '+near}
+
+}
+if(taxiTrip){near='Skip ride · '+taxiStops[taxiTrip.to][0];action=()=>endTaxi(true)}else if(aboard){[near,action]=tramAction()}else if(onDeck()){[near,action]=deckAction()}else if(sailing){near='Return to marina';action=returnYacht}else if(liftMode){near=liftDir<0?'Descending':liftDir>0?'Going up':'Ride down';action=()=>{if(!liftDir)descend()}}else if(driving){near='Park · '+Math.round(Math.abs(throttle)*3.6)+' km/h';action=parkCar}
+else if(s.room<0&&distance(auto.position.x,auto.position.z)<5.53){near='Drive car';action=enterCar}
+else if(!seat&&near!=='Sit down')nearbyLocal();if(!aboard&&!liftMode){extraInteractions();districtInteraction();stopAction();charityAction()}$('act').textContent=actLabel(near)}
 function interact(){if(!openUI()){proximity();action()}}
-let uiIcons=['M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z M8 2v17M16 5v17','M3 7h18v4a1 1 0 0 0 0 4v4H3v-4a1 1 0 0 0 0-4z M15 8v2m0 2v2m0 2v2','M4 20V9m8 11V3m8 17v-7']
-$('tools').innerHTML=uiIcons.map((d,i)=>'<button title="'+['Map','Rewards','Merchant portal'][i]+'" onclick="'+['atlas()','wallet()','merchant()'][i]+'"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="'+d+'"/></svg></button>').join('')
-window.onkeydown=e=>{if(e.key=='Escape'){openUI()?closeUI():menu();return}if(openUI())return;let k=e.key.toLowerCase();keys[k]=true;if(!e.repeat)({e:interact,m:atlas,q:journal,r:()=>wallet(),p:present,f:()=>s.room>=0&&leave()})[k]?.()}
+let uiIcons=['M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z M8 2v17M16 5v17','M3 7h18v4a1 1 0 0 0 0 4v4H3v-4a1 1 0 0 0 0-4z M15 8v2m0 2v2m0 2v2','M12 21L3 12C-2 4 7 -1 12 6C17 -1 26 4 21 12Z']
+$('tools').innerHTML=uiIcons.map((d,i)=>'<button title="'+['Map','Rewards','Pledges'][i]+'" onclick="'+['atlas()','wallet()','donations()'][i]+'"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="'+d+'"/></svg></button>').join('')
+window.onkeydown=e=>{if(e.key=='Escape'){openUI()?closeUI():menu();return}if(openUI())return;let k=e.key.toLowerCase();if(k==='t'||k==='enter'){e.preventDefault();toggleChat(true);return}keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(!e.repeat)({' ':jump,h:()=>gesture(1),b:()=>gesture(2),j:()=>memories(),g:dropFood,c:()=>snap(),v:toggleView,e:interact,m:atlas,q:journal,r:()=>wallet(),p:present,f:()=>s.room>=0&&leave()})[k]?.()}
 window.onkeyup=e=>keys[e.key.toLowerCase()]=false;window.onblur=()=>{keys={};save()}
-let drag=null;canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
-canvas.onpointermove=e=>{if(drag!=null&&!inside.visible){yaw-=(e.clientX-drag)*.006;drag=e.clientX}}
+let drag=null, tilt=.18, first=false, height=0, speedY=0
+function resetView(){if(aboard){aboard=false;first=false;requestedStop=false;$('pov').textContent='First person';}if(sailing)stopYacht();if(liftMode)stopLift();if(driving)parkCar();height=speedY=takeoff=landing=0;tilt=first?0:.18;seat=false}
+function jump(){if(aboard||taxiTrip)return;if(sailing){sailSpeed=0;return}if(liftMode&&!onDeck())return;if(driving){throttle=0;return}if(!openUI()&&!height&&!speedY&&!takeoff){stand();takeoff=.09;landing=0}}
+function toggleView(){if(taxiTrip)return taxiView();if(aboard){yaw=-tramDir*Math.PI/2;tilt=.05;return}if(sailing){yaw=boatAngle;return}if(liftMode&&!onDeck())return;if(driving){turnCar();return}
+ first=!first;tilt=first?0:.18
+ $('pov').textContent=first?'Third person':'First person'
+}
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)}
+canvas.onpointermove=e=>{
+ if(!drag)return
+ yaw-=(e.clientX-drag[0])*.006
+ tilt=T.MathUtils.clamp(tilt+(e.clientY-drag[1])*.005,-1.49,1.49)
+ drag=[e.clientX,e.clientY]
+}
 canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.onwheel=e=>zoom=T.MathUtils.clamp(zoom+e.deltaY*.001,.55,1.65)
 let pad=$('pad');pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.onpointermove(e)}
 pad.onpointermove=e=>{if(!pad.hasPointerCapture(e.pointerId))return;let r=pad.getBoundingClientRect(),x=e.clientX-r.left-50,y=e.clientY-r.top-50,f=Math.max(30,Math.hypot(x,y));joy=[x/f,y/f];pad.firstChild.style.transform='translate('+joy[0]*30+'px,'+joy[1]*30+'px)'}
 pad.onpointerup=pad.onpointercancel=()=>{joy=[0,0];pad.firstChild.style.transform=''}
 function resize(){cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setPixelRatio(s.low?.8:Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);R.shadowMap.enabled=!s.low}
 window.onresize=resize
-function free(x,z){return inside.visible?Math.abs(x)<5.8&&z>.65&&z<5.8:Math.abs(x)<30.5&&z<13.2&&z>-3.55&&!blocks.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)}
+function onDock(x,z){
+ return (Math.abs(x+27)<.54&&z>=13&&z<27.48)||(Math.abs(x-24)<.54&&z>=26&&z<38.29)
+}
+function free(x,z,pedestrian=false){
+ if(!pedestrian&&onDeck())return deckFree(x,z)
+ if(!pedestrian&&(isBridge(x,z)||isBridge(s.x,s.z))){
+  if(Math.abs(groundHeight(x,z)-groundHeight(s.x,s.z))>.31)return false
+  if(isBridge(x,z))return true
+ }
+ if(inside.visible)return Math.abs(x)<4.04&&z>.65&&z<5.8
+ if(onDock(x,z))return true
+ if(!extraFree(x,z))return false
+ if(x< -80||x>94||z< -23.85||z>26.48||(x< -6.56&&z>13.17)){
+  if(!(x> -51.9&&x< -39.1&&z>= -59.35&&z< -23))return false
+ }
+ if(Math.abs(x-auto.position.x)<2.35&&Math.abs(z-auto.position.z)<1.23)return false
+ if(z< -12.6&&z> -21.45&&movers.some((g,i)=>Math.abs(x-g.position.x)<(i?2.43:7.94)&&Math.abs(z-g.position.z)<(i?1.26:1.57)))return false
+ return !blocks.some(([a,b,w,d])=>Math.abs(x-a)<w&&Math.abs(z-b)<d)
+}
+function stand(){if(seat){seat=false;s.z+=.55;recover()}}
+function recover(){
+ const validSpot=(x,z)=>free(x,z)&&(s.room<0?walkers:patrons[s.room]).every(g=>Math.hypot(x-g.position.x,z-g.position.z)>.82)
+ if(validSpot(s.x,s.z))return
+ for(let r=.2;r<8;r+=.2)for(let j=0;j<24;j++){
+  let x=s.x+r*Math.sin(j*Math.PI/12),z=s.z+r*Math.cos(j*Math.PI/12)
+  if(validSpot(x,z)){s.x=x;s.z=z;return}
+ }
+ s.x=0;s.z=inside.visible?2:5
+}
+function unstick(){resetView();yaw=0;zoom=1;s.x=0;s.z=s.room<0?5:2;closeUI()}
 let last=performance.now(),prev=-1, tick=0
 function frame(now){
 requestAnimationFrame(frame)
 let dt=Math.min(.08,(now-last)/1000);last=now
 if(openUI()&&tick>0)return
 elapsed+=dt;let t=elapsed;tick++
-let x=(+!!(keys.d||keys.arrowright))-(+!!(keys.a||keys.arrowleft))+joy[0],z=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+joy[1],m=Math.max(1,Math.hypot(x,z)),v=dt*(keys.shift?8:5)/m,dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v
-if(x||z){seat=false;walk+=dt*11;player.rotation.y=Math.atan2(dx,dz);if(free(s.x+dx,s.z))s.x+=dx;if(free(s.x,s.z+dz))s.z+=dz}
-let step=x||z?Math.sin(walk)*.7:0
-wave=Math.max(0,wave-dt);player.position.set(s.x,seat?.14:Math.abs(step)*.12+Math.sin(t*3)*.015,s.z);player.rotation.z=Math.sin(t*17)*wave*.19
-player.legs.forEach((l,j)=>l.rotation.x=seat?-1.3:step*(j?1:-1))
+let x=(+!!(keys.d||keys.arrowright))-(+!!(keys.a||keys.arrowleft))+joy[0],z=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+joy[1],m=Math.max(1,Math.hypot(x,z)),v=dt*(keys.shift?11.6:5.35)/m,dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v
+let beforeX=s.x,beforeZ=s.z
+if(aboard){x=z=0}else if(sailing)pilot(dt,x,z);else if(liftMode&&!onDeck())rideLift(dt);else if(driving)motor(dt,x,incident?.age>4?0:z);else if(x||z){stand();let pieces=Math.ceil(v/.09)||1
+ for(let j=0;j<pieces;j++){
+  let ox=s.x,oz=s.z
+  if(free(s.x+dx/pieces,s.z)&&clearOfPeople(s.x+dx/pieces,s.z))s.x+=dx/pieces
+  if(free(s.x,s.z+dz/pieces)&&clearOfPeople(s.x,s.z+dz/pieces))s.z+=dz/pieces
+  if(ox===s.x&&oz===s.z&&!clearOfPeople(ox+dx/pieces,oz+dz/pieces)){
+   // Step around the shoulder of a stationary neighbour.
+   for(let a of [.8,-.8,1.38,-1.38]){
+    let u=ox+(dx*Math.cos(a)-dz*Math.sin(a))/pieces
+    let v=oz+(dz*Math.cos(a)+dx*Math.sin(a))/pieces
+    if(free(u,v)&&clearOfPeople(u,v)){s.x=u;s.z=v;break}
+   }
+  }
+ }}
+let floorY=onDeck()?deckY:inside.visible?0:groundHeight(s.x,s.z)
+stepPlayer(t,dt,s.x-beforeX,s.z-beforeZ,floorY)
 let room=inside.visible
-let dist=(room?8.7:16)*zoom
-if(!room&&Math.cos(yaw)<0)dist=Math.min(dist,(s.z+3.8)/-Math.cos(yaw))
-cam.position.set(s.x+Math.sin(yaw)*dist,(room?5.2:6.4)*zoom,s.z+Math.cos(yaw)*dist)
-cam.lookAt(s.x,room?1.45:Math.min(3.95,1+dist*.19),s.z)
-let phase=s.time==3?Math.floor(t/24)%3:s.time
-if(prev!=phase){prev=phase;scene.background=new T.Color(['#91d4f3','#ffbc91','#1c3157'][phase]);scene.fog.color.copy(scene.background);sun.intensity=[2.25,2.1,.42][phase];sun.color.set(['#fff0cf','#ff9756','#b6cfff'][phase]);hemi.intensity=[1.6,1.28,.85][phase];$('clock').textContent=['12:30  /  Sunny','18:40  /  Sunset','21:15  /  Clear'][phase]}
+let reach=onDeck()?3.2*zoom:liftMode?0:taxiTrip?10.2*zoom:sailing?16:(room?4.1:10.6)*zoom
+const framing=blend(.97,room?1.57:2.14,soft(reach,3,room?5.9:10.6))
+let aimY=aboard?1.98:liftMode&&!onDeck()?liftHeight+1:taxiTrip?1.33:sailing?2.7:floorY+(first?1.42+height:driving?2.14:framing+.34*height)-(seat?.12:0)
+let ray=new T.Vector3(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt))
+if(first||aboard||liftMode&&!onDeck())reach=0
+else {
+ // Keep the orbit inside the room and in front of shop walls.
+ for(let d=.08;d<=reach;d+=.08){
+  let cx=s.x+ray.x*d,cy=aimY+ray.y*d,cz=s.z+ray.z*d
+  if(onDeck()){let r=Math.hypot(cx+46,cz+64);if(r<3.87||r>7.42||cy>deckY+3.38||cy<deckY+.13){reach=Math.max(0,d-.12);break}continue}
+  // The tower base and the streetcar are solid to the camera too.
+  if(!room&&!driving&&(cy<deckY-2&&Math.hypot(cx+46,cz+64)<4.3||!aboard&&cy<3.1&&Math.abs(cx-tram.position.x)<7.7&&Math.abs(cz-tram.position.z)<1.35)){reach=Math.max(0,d-.12);break}
+  if(cy<.24||(!room&&!driving&&cy>1.87&&foliage.some(g=>Math.abs(cx-g.position.x)<1.56&&Math.abs(cz-g.position.z)<1.56&&cy<g.position.y+3.4))||(!room&&s.season===3&&Math.hypot(cx-75,cz-10)<3.2&&cy<8)||(!room&&!driving&&cy<1.78&&Math.abs(cz-8)<.73&&[-26,-17,-5,8,15,26].some(x=>Math.abs(x-cx)<1.61))||(!room&&cz< -24.1&&cz> -31.7&&(cx< -52.2||cx> -38.8))||(room?Math.abs(cx)>6.06||cz>6.22||cz< -3.1||cy>5.65||cz<.38&&cy<1.63:(cz< -3.85&&cz> -11.8&&xs.some(a=>Math.abs(cx-a)<5.22))||cx> -13&&cx< -7&&cz>1&&cy<1.15)){
+   reach=Math.max(0,d-.1);break
+  }
+ }
+}
+if(onDeck()&&reach<2.15||!room&&!driving&&!sailing&&tilt<-.28&&reach<4.4)reach=0
+if(!room&&!first&&!driving&&!aboard&&!sailing&&!liftMode&&reach<5.8){
+ aimY=floorY+blend(1.39+height,.99+.34*height,soft(reach,1,3))+Math.max(0,framing-1)*soft(reach,3,5.8)
+}
+player.visible=!aboard&&!sailing&&(!liftMode||onDeck())&&!driving&&reach>1.05
+cam.position.set(s.x,aimY,s.z).addScaledVector(ray,reach)
+
+cam.rotation.set(-tilt,yaw-(room&&!first?.155:0),0,'YXZ')
+if(taxiTrip)taxiCamera()
+let fov=first||!reach?76:room?65:54
+if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+atmosphere(t,room)
+if(!room)wildlife(t)
 proximity()
-let a=goal;gem.visible=!!a&&a[2]!=shops[a[3]]
-if(a&&!room){let [gx,gz]=a;gem.position.set(gx,1.4+Math.sin(t*3)*.14,gz);gem.rotation.y=t;let q=new T.Vector3(gx,gem.visible?2.6:3.15,gz);cam.updateMatrixWorld();q.project(cam);$('mark').hidden=q.z>1||Math.abs(q.x)>.98||Math.abs(q.y)>.94;$('mark').style.left=(q.x+1)*50+'%';$('mark').style.top=(1-q.y)*50+'%'}else $('mark').hidden=true
-birds.position.set((t*2)%85-50,14,-25);clouds.position.x=8*Math.sin(t*.05);
-if(!room){
-walkers.forEach((g,i)=>{let u=t*.094+i*8;g.position.set(26*Math.sin(u),0,[-1,1.6,11][i%3]);g.rotation.y=Math.cos(u)>0?1.57:-1.57;g.legs.forEach((l,j)=>l.rotation.x=Math.sin(t*7+i)*.52*(j?1:-1));if(!i&&s.friend){g.position.set(s.x+1.45,0,s.z+.6);g.rotation.y=player.rotation.y}})
-foliage.forEach((g,i)=>g.rotation.z=Math.sin(t+i)*.035)
-movers.forEach((g,i)=>g.position.x=((t*(i?6:4)+i*21)%110-55)*(i?-1:1))
-boats.forEach((g,i)=>{g.rotation.z=Math.sin(t+i)*.05;g.position.y=Math.sin(t+i)*.11})
-let w=water.geometry.attributes.position;for(let j=0;j<w.count;j++)w.setZ(j,Math.sin(t+j*.65)*.13);w.needsUpdate=true
+let a=goal
+if(a&&!aboard&&!room&&!liftMode&&!sailing&&!driving&&!(a[3]>=0&&Math.abs(s.x-xs[a[3]])<5.2&&s.z< -4.2)){let [gx,gz]=a;let q=new T.Vector3(gx,3.15,gz);cam.updateMatrixWorld();q.project(cam);$('mark').hidden=q.z>1||Math.abs(q.x)>.98||Math.abs(q.y)>.94;$('mark').style.left=(q.x+1)*50+'%';$('mark').style.top=(1-q.y)*50+'%'}else $('mark').hidden=true
+animateHarbour(t,room,dt)
+exploreFrame(t,dt);detailsFrame(t,dt);lifeFrame(t,dt);reflectLake(t);if(tick%6===1)drawMap($('mini'),false);R.render(scene,cam)
 }
-drawMap($('mini'),false);R.render(scene,cam)
-}
-rebuild();update();requestAnimationFrame(frame);setInterval(save,1500)
+scene.background=new T.Color();rebuild();update();requestAnimationFrame(frame);setInterval(save,1500)
+// Let the scene draw first: the card freezes and blurs whatever is behind it.
+if(!s.welcomed)setTimeout(()=>{if(!openUI())welcome()},450)

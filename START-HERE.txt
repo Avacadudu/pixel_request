@@ -1,26 +1,30 @@
 PIXELTORONTO — HARBOURFRONT
-Offline demo and editable source
 
 PLAY
-Open PixelToronto.html in a WebGL-enabled desktop browser. No installation, server, account or network connection is needed. Use the same browser and file path to keep local progress. Private browsing and some local-file settings may prevent persistence. Test on the presentation laptop ahead of time. Use Settings > Performance mode for slower devices.
+Open PixelToronto.html in a desktop browser with WebGL. The game, art and audio work offline. The business ordering page, charity website and shared room require a connection to their respective sites or server. Keep the same browser and URL to retain progress.
 
-WASD or arrows to walk, Shift to run, drag to rotate and scroll to zoom. E or the gold button interacts. Press M for fast travel and camera shortcuts, Q for the journal, R for rewards, P for pitch mode and Escape for menu. On a phone use the lower-left joystick and tap controls. Tap the avatar for customization. The map is north-up even if you turn the camera. Choose City view to reset orientation. Exit shop using the top-left button.
+WASD or arrows move. Shift runs, Space jumps, E interacts, V changes perspective, and dragging looks around. Scroll to zoom in third person. Press H or click Wave to greet someone nearby. Press B to cheer. The Friends menu also has both gestures. Use M for the map, Q for quests, R for rewards, T or Enter for chat and Escape for the menu. Tap your portrait to change outfits. On mobile, use the joystick and on-screen buttons.
 
-ONE-MINUTE REHEARSAL
-0–10 seconds. Show the neighbourhood. “We turn local storefronts into stories people can play.”
-10–20. Pitch mode > Start pitch. Talk to June with E and accept the sponsored quest. This jumps past the outdoor search.
-20–30. Pick Flour, Butter, Honey. “The puzzle introduces the bakery’s signature ingredients.”
-30–45. Claim reward > In-store checkout > Confirm demo purchase. “One single-use code connects this visit to a simulated $6 sale.”
-45–60. See live analytics. Show the one redemption and the sales total. “This shows a purchase tied to the offer. A pilot would test how many sales were additional.” The $150 ad spend is illustrative. Sample history is separate from your playthrough.
-Close the report, then Pitch controls > Reset pitch to repeat or Resume regular game to return. Timing depends on delivery.
+DEMO
+Select Play demo or press P, then Start fresh demo. Each run has its own fresh wallet. Press E to speak to June and accept the ferry order. Match three pairs of pastry boxes. Select Meet June at the counter, press E and ask to redeem. Choose an in-game item or a postcard saved to your journal. Until that choice the reward remains unredeemed. Return to regular play from Demo controls. Reopening the game restores regular play.
 
-REGULAR PLAY
-Visit the three shops directly from the map. Follow the gold markers and press E at each clue. Check the journal for hints. For the bakery, collect the sign, west flower bed and east bench pages. For the studio, visit the bench, sign and flowers, then unlock the chest in that order. Return to the relevant owner. At the café, repeat three orders in sequence before timeout. The wallet stores each reward. Try the simulated online shop or enter a claimed code in the correct shop's portal to validate and redeem. A save represents one player with one offer per shop.
+For real food orders, use Rewards > Real pickup. Check the location, price, availability and pickup time with BeaverTails. No purchase happens in this game. Game rewards have no cash value or merchant authorization. The heart button and sign-holding volunteers offer symbolic point pledges. Each completed story earns 100 points. Real gifts are separate and take place on the official Daily Bread Food Bank or Second Harvest website. The game does not collect payment or send game data to these organizations.
 
-SCOPE
-Original procedural miniature city with three interiors, animated traffic, pedestrians, boats, lighting presets, avatar options, a simulated friend, three quests, achievements, coupons, local checkout and live session metrics. Merchant tools include pausing new starts, code validation, stock and illustrative 7/30-day comparisons. Visits count shop entries, including fast travel. A site referral counts an online checkout opening. Switching to pitch mode creates a fresh example.
-All partners and purchases are fictional. No backend, authentication, real multiplayer, real chat, anti-fraud guarantees, payment processing or cross-device QR scanner. The QR encodes a demo identifier. This is a compact stylized map with simplified architecture, camera, collisions and animations. No full Toronto geography, true reflections, weather simulation, extensive seasonal content, cooperative missions, rich NPC portraits or live sales integrations. Daily and weekly highlights rotate existing quests. There is no sound. Trial results are local and resettable.
-Tested in offline Chromium including quest logic, pitch checkout, duplicate rejection and save reload. Phone layout inspected via browser emulation. Physical devices, all browsers, all input combinations and sustained performance were not verified.
+CHAT
+Press T and send a greeting. One neighbour replies after a short delay. Approach someone and press E to chat privately. Switch to World for the shared conversation. Local conversations stay on this device. The standalone demo uses a browser channel where available. For a shared room run python3 demo_chat.py and open http://127.0.0.1:8765/play in two different browsers or browser profiles. For two devices on a trusted private network, use python3 demo_chat.py --bind YOUR_LAN_IP and open http://YOUR_LAN_IP:8765/play on both. Choose distinct names via the wardrobe. The optional room has no authentication or encryption. Keep it off public networks. It holds up to 60 messages in memory until you stop it with Control-C. Only chat is shared. Movement, inventory and quest progress are local.
 
-EDIT
-Open game/index.html to play the split-source version. Edit game/world.js for models and game/play.js for interactions. CSS and HUD live in game/index.html. Run python3 pack.py from the extracted folder to regenerate the single-file build. Bundled libraries are Three.js r160 and qrcode-generator 1.4.4. See game/THREE-LICENSE and qrcode.js for credits.
+EXPLORING
+All five shops have front and rear entrances. Visit them directly from M or follow the quest markers on foot. North-side building entrances have local activities. Distant buildings and the islands are scenery. The geography is compressed and fictional storefronts supplement real landmarks.
+
+M > Skyline view frames the tower and the downtown buildings from the west dock. The skyline is compressed, with the main deck and antenna using the same vertical scale as the Harbour Square reference building. Performance mode turns off live water reflections.
+M > CN Tower > Ride elevator goes straight to the glass elevator. Look around while ascending. Explore the circular observation level, chat with visitors and order from Sky Café. Use Elevator or return to the elevator doors and press E to descend. You can also walk north from Queens Quay via the tree-lined approach to the entrance.
+M > Ride 509 takes you into the streetcar. You can also board at stops along Queens Quay. Press E in transit to request the next stop, or at the platform to disembark.
+Click Camera or press C to take a photo. Open Menu > Journal or press J for saved photos, postcards, pledges and keepsakes. These stay in this browser for this URL, even across game resets. Clearing site data will erase them.
+Order food at the bakery, coffee shop, tower café or seasonal market. G or Put down removes the item from your hand.
+M > Water taxi or E at York Street Slip, West pier or the east marina lets you board a passenger boat. Choose a destination, drag to look around and switch between cabin and outside views with V. The taxi docks automatically. E skips to arrival.
+M > Yacht or the east dock lets you sail. W and S control the throttle, A and D steer, Space brakes, V centres the view and E returns to shore.
+Escape > Drive car starts a trip on Queens Quay. W accelerates, S reverses, A and D steer within the lane, Space brakes, V turns around and E parks. Officer Patel patrols the waterfront and pursues drivers after violations. The limit is 40 km/h.
+Settings controls the time, weather, season, lighting and sound. Press a key or click to unlock audio. Test the chime with Sound test. Choose Winter for the holiday stalls, tree and lights. M opens the seasonal challenge. Repeat a spring bloom sequence, catch summer sailboats, pack harvest baskets or light winter lanterns. Seasonal badges appear in Badges and the journal.
+
+EDITING
+Open game/index.html to run the split sources. Run python3 pack.py after changes to rebuild PixelToronto.html. Blender geometry can be regenerated with blender -b --factory-startup --python art/models.py. World and model code is in world.js, harbour.js, district.js, details.js, explore.js, prints.js, landscape.js, finishes.js, motion.js, taxi.js and visits.js. UI and play logic are in interface.js, community.js, memories.js, wardrobe.js, quests.js, play.js and index.html. Three.js is bundled under the license in game/THREE-LICENSE.

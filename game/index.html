@@ -1,14 +1,139 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>PixelToronto • Harbourfront</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23265350'/%3E%3Cpath d='M16 3L19 28H13Z M10 11H22V15H10Z' fill='%23ffdd96'/%3E%3C/svg%3E"><title>PixelToronto • Harbourfront</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#88cee4;font:15px/1.44 Arial,sans-serif;color:#172939;overflow:hidden;user-select:none}#view{position:absolute;inset:0;touch-action:none}button,input,select{font:inherit;color:inherit;padding:10px 14px;border:none;border-radius:9px;background:#e9e6d9;font-weight:650;cursor:pointer}button:hover{filter:brightness(1.1);transform:translateY(-1px)}button:active{transform:translateY(1px)}.ink,#hud button,#notice{background:#142739f5;color:white;box-shadow:0 3px 0 #07172888,0 6px 18px #17273525;border:1px solid #ffffff40}.gold,#hud .gold{background:#ffce59;color:#162537;border-color:#ffe698}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}svg{vertical-align:middle}#hud{position:fixed;inset:18px;pointer-events:none}#hud>*{position:absolute;pointer-events:auto}#me{display:flex;align-items:center;gap:11px;text-align:left}#track{top:79px;text-align:left;max-width:265px}#corner{right:0;text-align:right}#corner button{display:block;margin:0 0 9px auto}#tools{bottom:0;right:0}#act{bottom:64px;left:50%;transform:translateX(-50%);white-space:nowrap}#help{bottom:0;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:7px;font-size:12px;white-space:nowrap}#demo{bottom:0}#notice{position:fixed;top:21%;left:50%;transform:translateX(-50%);border-radius:10px;padding:10px 18px;pointer-events:none;text-align:center}small{display:block;font-size:11px;letter-spacing:1.3px;font-weight:750;text-transform:uppercase}#hud small{color:#ffda7c}#mini{display:block;width:162px;border-radius:5px;margin-bottom:6px}#shade{position:fixed;inset:0;background:#081b304f;display:grid;place-items:center;padding:12px;backdrop-filter:blur(3px)}[hidden]{display:none!important}article{background:#fffcf1;border:2px solid #233847;border-radius:16px;padding:25px;width:min(480px,95vw);max-height:91dvh;overflow:auto;box-shadow:0 8px #13283866}article.big{width:min(780px,95vw)}h1{font:700 29px Georgia;margin:7px 0 14px}h3,p{margin:10px 0}article small{color:#537377}article button{margin:3px 2px}.close{float:right;padding:6px 12px}hr{border:0;border-top:1px solid #d8d8cb;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px}.stat{padding:11px;background:#edf0e9;border-radius:8px}.stat strong{display:block;font: bold 23px Georgia}.ticket{padding:13px;border:2px dashed #9a8a61;text-align:center;background:#fff4d4;border-radius:12px}.ticket img{display:block;margin:auto}code{user-select:text}#pad{display:none}#mark{position:fixed;pointer-events:none;background:#ffcc48;border:2px solid #252f42;border-radius:50% 50% 50% 0;transform:translate(-50%,-100%) rotate(-45deg);width:34px;height:34px;text-align:center;font:bold 24px/30px Georgia}#mark div{transform:rotate(45deg)}#stats{height:5px;background:#4c5a66;margin-top:4px;width:105px}#stats div{background:#fc5;height:100%}#map{width:100%;border-radius:8px}input{max-width:100%}#avatar{image-rendering:pixelated}#pad i{position:absolute;inset:28px;background:white;border-radius:50%}
 @media(pointer:coarse),(max-width:800px){#pad{display:block;bottom:60px;left:8px;width:100px;height:100px;background:#16273966;border:2px solid white;border-radius:50%;touch-action:none}#help{display:none}#hud{inset:8px;font-size:12px}#hud button{padding:7px}#mini{width:100px}#track{top:70px;max-width:176px}#act{right:0;left:auto;transform:none;bottom:68px;max-width:60vw;white-space:normal}#stats{width:80px}article{padding:17px}#corner small{font-size:9px}#tools{gap:3px}}
+#views{right:0;bottom:60px}#hud button{border-radius:14px} @media(max-width:950px){#help{display:none}#views{bottom:125px}} #closet{display:grid;grid-template-columns:40% 1fr;gap:20px}
+#model canvas{width:100%;border-radius:16px}
+#options>label{display:block;margin:10px 0}
+#options select,#nm{width:100%;background:#f1eee2}
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.swatches label{display:flex;align-items:center;gap:7px;font-weight:bold}
+.swatches input{padding:1px;width:46px;height:33px}
+#boxes,#print{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#boxes button{background:#1c4154;color:#ffd382;font:bold 32px Georgia;aspect-ratio:1.32;box-shadow:0 4px #132539}
+#boxes button:disabled{background:#ffda8c}
+#boxes .matched:disabled{background:#a2dfc4}
+#print{grid-template-columns:1fr 1fr;max-width:315px;margin:auto;gap:2px}
+#print button{padding:3px;margin:0;border-radius:4px;background:#e19755}
+#print .rightway{background:#3c9477}
+#print canvas{width:100%;display:block;image-rendering:pixelated}
+#gauge{position:relative;background:#1d3f4f;border-radius:8px;height:48px;overflow:hidden}
+#zone,#needle{position:absolute;height:100%;width:26%;background:#62d8ae}
+#needle{width:6px;background:#ffc550;box-shadow:0 0 0 2px #102633}
+@media(max-width:580px){#closet{gap:9px;grid-template-columns:36% 1fr}.swatches label{font-size:12px;gap:3px}.swatches input{width:27px}#options select{padding:5px}}
+:root{--paper:#fff6dc;--forest:#204b46;--ink:#253f3b;--amber:#ffc766;--line:#dfcda9}
+body,button,input,select{font-family:"Avenir Next","Trebuchet MS",sans-serif;color:var(--ink)}
+button{transition:filter .14s,box-shadow .14s,background .14s}
+button:focus-visible{outline:3px solid #e37e43;outline-offset:2px}
+#shade{background:#122c2d80;backdrop-filter:blur(6px)}
+article{width:min(510px,95vw);background:var(--paper);padding:26px;color:var(--ink);border:3px solid #674d36;border-radius:23px;box-shadow:0 6px #543d2a,0 20px 70px #13292788,inset 0 0 0 3px #fffcf1,inset 0 0 0 5px #e9c992}
+article small{color:#996238;letter-spacing:2px}
+article h1{color:var(--forest);font:700 30px/1.14 Georgia;margin:5px 0 18px}
+article button,article select,article input{background:#f5e6c6;border:1px solid var(--line);border-radius:11px;box-shadow:0 2px #d9c29b}
+article button:hover{background:#fffaf0;filter:none}
+article .gold,#hud #act{background:var(--amber);color:#49321e;border:2px solid #674728;box-shadow:inset 0 2px #ffe9a4,0 3px #76502d,0 6px 13px #49351e30}
+article .close{border-radius:50%;width:34px;height:34px;padding:0;font-size:22px}
+article.pause{width:min(570px,95vw)}
+#skyline{width:100%;display:block;image-rendering:pixelated;border-radius:13px 13px 0 0}
+.ribbon,.resumeRow,#destinations button{display:flex;align-items:center}
+.ribbon{background:var(--forest);color:#fff1c8;justify-content:space-between;padding:9px 14px;font-weight:700;font-size:12px;border-radius:0 0 12px 12px}
+#destinations{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
+#destinations button{margin:0;gap:9px;padding:14px 8px 14px 12px;font-size:14px;background:#fffcf0}
+#destinations button:last-child{grid-column:1/-1;justify-content:center}
+#destinations button:hover{background:#e1efdb;box-shadow:0 3px #95b19c}
+#destinations svg{color:#33736a}
+#destinations button:nth-child(3n+2) svg{color:#b25937}
+#destinations button:nth-child(3n) svg{color:#9c7122}
+.resumeRow{gap:9px}.resumeRow button:first-child{flex:1}
+.keys{text-align:center;color:#735f41;font-size:12px;margin-top:14px}
+#hud{inset:20px}
+#hud button,#help,#notice{background:#1e4542f5;color:#fff5d9;box-shadow:0 3px #122e2cbd,0 5px 15px #20332c24;border:1px solid #faf1c65c}
+#hud #me,#hud #track,#hud #corner button:first-child{background:#fff5daed;border:2px solid #795a39;color:var(--forest);box-shadow:inset 0 0 0 2px #fffbec,0 3px #71523699,0 5px 20px #49311a21}
+#hud #me{padding:8px 14px 8px 9px;min-width:189px}
+#avatar{border:2px solid #ad7542;border-radius:10px;width:46px;height:49px}
+#who{font:700 19px Georgia}
+#hud small{font-size:10px;color:#905b35;letter-spacing:1.25px}
+#stats{height:6px;background:#dac6a4;border-radius:6px;overflow:hidden}
+#stats #fill{background:#539779}
+#hud #track{top:78px;padding:10px 15px 10px 38px;min-width:189px}
+#track:before{content:'✦';position:absolute;left:10px;top:12px;color:#c97533;font-size:22px}
+#hud #corner button:first-child{padding:7px 7px 5px}
+#mini{border-radius:8px}
+#hud #act{padding:11px 23px;border-radius:22px;font-size:16px}
+#mark{background:#ffca60;border-color:#704423;box-shadow:0 0 0 3px #fff6cb99}
+#views button,#demo,#help{font-size:12px}
+#help{border-radius:18px;padding:8px 17px;background:#213f3fd9}
+#hud #tools button{padding:10px;display:grid;place-items:center}
+@media(max-width:800px),(pointer:coarse){
+ #hud{inset:8px}
+ #hud #me,#hud #track{min-width:0;padding:6px 9px}
+ #hud #track{top:66px;padding-left:26px}
+ #track:before{left:6px;top:9px;font-size:16px}
+ #avatar{width:37px;height:41px}
+ #hud #act{padding:8px 12px;font-size:13px}
+ #hud #exit{top:123px!important}
+ #hud small{font-size:9px}
+ #views{bottom:120px}
+ #views button,#hud #demo{font-size:11px}
+}
+@media(max-width:540px){
+ article{padding:19px}
+ #destinations{gap:6px}
+ #destinations button{flex-direction:column;font-size:11px;gap:4px;padding:10px 2px}
+ .keys{display:none}
+ .ribbon{font-size:10px}
+ #hud #tools button{padding:6px}
+}
+#chatToggle,#chatbox{position:fixed;left:20px;bottom:78px;background:#1a413fef;color:#fff6dc;border:1px solid #eecf94;border-radius:15px;box-shadow:0 4px 16px #142e2d33}
+#chatbox{width:min(355px,91vw);padding:13px;backdrop-filter:blur(10px)}
+#chatbox header,#chatForm{display:flex;align-items:center;gap:9px;font-weight:bold}
+#chatbox header button{margin-left:auto}
+#chatbox small{color:#b8dcc8;letter-spacing:.6px;font-size:10px}
+#chatbox button{padding:5px 10px;background:#ffce70}
+#log{height:min(24vh,171px);overflow:auto;overflow-wrap:anywhere;padding:10px 0;font-size:14px;user-select:text}
+#log div{margin:4px 0}#log b{color:#ffda8c}#log .npc b{color:#a6e3cd}
+#chatText{min-width:0;flex:1;padding:8px;font-weight:500;background:#fff9e9}
+.external{display:inline-block;padding:10px 15px;color:#fff8df;background:#28594e;border-radius:12px;margin:4px;text-decoration:none}
+@media(max-width:800px),(pointer:coarse){#chatToggle{left:9px;bottom:180px;font-size:12px}#chatbox{left:9px;bottom:12px}}
+#altimeter,#pursuit{position:fixed;top:5%;left:50%;transform:translateX(-50%);padding:10px 18px;background:#163936ef;color:#ffe8a9;border:1px solid #ffeeaf;border-radius:18px;font-weight:bold;text-align:center;pointer-events:none}
+#pursuit{background:#853331ed}
+@media(max-width:760px){#altimeter,#pursuit{top:24%;width:80%;font-size:12px}}
+#fair{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+#fair button{margin:0;font-size:clamp(20px,4.8vw,32px);padding:8px 0}
+#fair button.catch{background:#fff9dc;border-color:#d38730;box-shadow:0 3px #c58642}
+#scoreboard{font-weight:bold;color:#27574d}
+#privateLog{max-height:28vh;overflow:auto;font-size:14px;line-height:1.45;overflow-wrap:anywhere}#privateLog b{color:#ffce70}#chatActivity{margin-bottom:10px}.chatTabs{margin:9px 0}#chatbox .chatTabs button:not(.active){background:#42706d;color:#fff}
+#albumGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;padding:16px 4px}#albumGrid button{background:#fffdf3;border:1px solid #d8c7a3;padding:9px;box-shadow:0 4px 9px #4c371424;border-radius:4px;color:#1d4844;text-align:left;overflow:hidden}#albumGrid img{width:100%;aspect-ratio:1.7;object-fit:cover}#albumGrid strong,#albumGrid small{display:block;margin:6px 3px}
+.mail{width:min(94%,390px);aspect-ratio:1.18;position:relative;margin:12px auto 24px;isolation:isolate;filter:drop-shadow(0 12px 9px #55351133)}.mail:before,.fold{content:"";position:absolute;inset:37% 0 0;background:#b88a5d;border-radius:7px}.mail:before{inset:6% 0 0;clip-path:polygon(0 36%,50% 0,100% 36%,100% 100%,0 100%)}.fold{background:linear-gradient(32deg,#edc699 49.5%,transparent 50%),linear-gradient(-32deg,#f8d9aa 49.5%,#d0a172 50%);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
+.fold:after{content:"✦";position:absolute;left:44%;top:46%;width:12%;aspect-ratio:1;display:grid;place-items:center;background:#ab4132;border:3px double #db8453;border-radius:100%;color:#ffdb98}
+.letter{position:absolute;top:2%;left:4%;width:92%;background:ivory;padding:6px;transform:rotate(-4deg);animation:unseal 1.35s ease-out;box-shadow:0 3px 12px #68461d44}.letter img{display:block;width:100%}@keyframes unseal{0%,20%{transform:translateY(58%)}75%{transform:translateY(-4%) rotate(-5deg)}}
+@media(max-width:780px){#views{flex-wrap:wrap;max-width:220px;justify-content:end}#views button{font-size:11px;padding:6px}}
+.welcome{display:grid;gap:10px;margin:18px 0 6px}article .welcome button{margin:0;padding:17px;font-size:19px}.controls{text-align:center;font-size:12px;color:#735f41}
+body.touch .keys{display:none}
+/* Short desktop screens: the map and dressing room must fit without scrolling. */
+@media(max-height:820px) and (min-width:700px){
+ article.big{padding:16px 24px;max-height:96dvh}article.big h1{font-size:24px;margin:2px 0 8px}
+ #map{display:block;width:auto;max-width:100%;max-height:36vh;margin:auto}
+ article.big #map~p{margin:6px 0}article.big #map~button{padding:6px 11px;margin:2px;font-size:14px}
+ #model canvas{display:block;width:auto;max-width:100%;max-height:44vh;margin:auto}
+ #closet{gap:14px}#closet button{padding:5px 11px}
+ #options>label{margin:4px 0}#options select,#nm{padding:5px 10px}
+ .swatches{grid-template-columns:repeat(4,1fr);gap:3px}.swatches label{font-size:12px;gap:4px}.swatches input{width:30px;height:26px}
+ #closet+p{margin:8px 0 0}#closet+p button{padding:7px 14px}
+}
+@media(max-width:540px){article.big #map~button{padding:6px 9px;margin:2px;font-size:13px}article.big{max-height:95dvh}}
 </style>
 <canvas id=view></canvas><div id=mark><div>!</div></div>
 <div id=hud>
 <button id=me onclick="profile()"><canvas id=avatar width=40 height=44></canvas><div><span id=who></span><small id=level></small><div id=stats><div id=fill></div></div></div></button>
 <button id=track onclick="journal()"></button>
 <button id=exit style="top:143px" onclick="leave()">← Exit shop</button><div id=corner><button onclick="atlas()"><canvas id=mini width=324 height=154></canvas><small id=clock></small></button><button onclick="menu()">☰ &nbsp; Menu</button></div>
-<div id=pad><i></i></div><button id=demo onclick="present()">▷ &nbsp; Pitch mode</button><div id=help class=ink>WASD &nbsp; Move　 Shift &nbsp; Run　 E &nbsp; Interact　 M &nbsp; Map</div>
+<div id=views class=row><button id=pov onclick="toggleView()">First person</button><button id=rideChat hidden onclick="directChat(cabPeople[tramDir>0?2:1].givenName)">Chat on board</button><button id=deckExit hidden onclick="descend()">Elevator ↓</button><button id=putDown hidden onclick="dropFood()">Put down</button><button onclick="snap()" title="Save photo · C">Camera</button><button id=waveBtn onclick="gesture(1)" title="Wave · H">Wave</button><button id=jump onclick="jump()">Jump ↑</button></div><div id=pad><i></i></div><button id=demo onclick="present()">▷ &nbsp; Pitch mode</button><div id=help class=ink>WASD Move　Shift Run　Drag Look　Space Jump　V View　E Use</div>
 <button id=act class=gold onclick="interact()"></button><div id=tools class=row></div></div>
-<div id=notice hidden></div><div id=shade hidden><article id=panel></article></div>
-<script src="three.min.js"></script><script src="qrcode.js"></script><script src="world.js"></script><script src="play.js"></script></html>
+<button id=chatToggle onclick="toggleChat(true)">Chat · T</button>
+<section id=chatbox hidden aria-label="Harbour chat">
+<header>Harbour chat <small id=connection>Demo room</small><button onclick="toggleChat(false)" aria-label="Close chat">×</button></header>
+<div class=chatTabs><button id=worldTab onclick="chatScope()">World</button><button hidden id=localTab onclick="chatScope(lastContact)"></button></div><div hidden id=privateLog aria-live=polite></div><div id=chatActivity hidden></div><div id=log aria-live=polite><div class=npc>Say hello to a neighbour.</div></div>
+<form id=chatForm><input id=chatText autocomplete=off maxlength=160 placeholder="Type a message…" aria-label="Message"><button>Send</button></form></section>
+<div id=altimeter hidden></div><div id=pursuit hidden></div><div id=notice hidden></div><div id=shade hidden><article id=panel></article></div>
+<script src="three.min.js"></script><script src="qrcode.js"></script><script src="wardrobe.js"></script><script src="models.js"></script><script src="world.js"></script><script src="harbour.js"></script><script src="quests.js"></script><script src="interface.js"></script><audio id="ambience" loop preload="auto" src="harbour.m4a"></audio><script src="prints.js"></script><script src="district.js"></script><script src="explore.js"></script><script src="community.js"></script><script src="details.js"></script><script src="visits.js"></script><script src="memories.js"></script><audio id="geeseSound" src="geese.m4a" preload="auto"></audio><audio id="aircraftSound" src="aircraft.m4a" preload="auto"></audio><audio id="crowdSound" src="crowd.m4a" preload="auto"></audio><audio id="showerSound" src="shower.m4a" preload="auto"></audio><script src="finishes.js"></script><script src="landscape.js"></script><script src="taxi.js"></script><script src="motion.js"></script><script src="live.js"></script><script src="store.js"></script><script src="play.js"></script></html>
