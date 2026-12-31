@@ -1,6 +1,6 @@
 # PixelToronto — Harbourfront
 
-**[Play PixelToronto in your browser](https://avacadudu.github.io/pixel_request/)**
+**[Play PixelToronto in your browser](https://avacadudu.github.io/pixel_request/PixelToronto.html?v=3c066e86f1ce)**
 
 Explore Toronto’s waterfront in a 3D browser game. Ride the 509 streetcar, help local shopkeepers with short quests, and collect in-game rewards. The entire neighbourhood fits in one HTML file you can play offline.
 
@@ -48,7 +48,7 @@ After editing files in [game/](game/), run this command from the repository root
 python3 pack.py
 ```
 
-This overwrites the standalone `PixelToronto.html`. Open it offline to check your changes, then commit both the source edits and the rebuilt file.
+This rebuilds `PixelToronto.html` and updates the game links in `README.md` and `index.html` whenever the build changes. Open it offline to check your changes, then commit the source edits, rebuilt file and updated links.
 
 ### Optional shared chat
 
