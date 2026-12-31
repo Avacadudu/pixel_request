@@ -1,14 +1,14 @@
 // Player chat is separate from the game save. Only the sender schedules a reply.
 const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('pt-pier-six'):null
 const member=crypto.getRandomValues(new Uint32Array(2)).join('-')
-let lastReply=-Infinity,replyTimer=0,replyIndex=0,lastSent=-Infinity,chatCursor=0
+let lastSent=-Infinity,chatCursor=0
 const sharedChat=location.pathname==='/play'&&location.protocol.startsWith('http')
 function chatOpen(){return !$('chatbox').hidden}
 function toggleChat(show=!chatOpen()){
  $('chatbox').hidden=!show
  $('chatToggle').hidden=show
  keys={};joy=[0,0]
- if(show){chatScope();$('chatToggle').textContent='Chat  ·  T';$('chatText').focus();$('log').scrollTop=$('log').scrollHeight}
+ if(show){chatScope(together.connected()?friendScope:'');$('chatToggle').textContent='Chat  ·  T';$('chatText').focus();$('log').scrollTop=$('log').scrollHeight}
  else $('chatText').blur()
 }
 function addMessage(m){
@@ -39,27 +39,20 @@ function publish(name,text,npc=false){
  if(sharedChat)fetch('/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(m)}).then(r=>{if(!r.ok)throw Error()}).catch(()=>{$('connection').textContent='Local only'})
  else channel?.postMessage(m)
 }
-function npcAnswer(text){
- let j=replyIndex++,q=text.toLowerCase(),person=s.room<0?['Sam','Nora','Kai','Liv'][j%4]:owners[s.room]
- let lines=['Hi! Are you exploring the pier today?','Hey, good to see you! I just came from the market.','Hello! Fancy a walk by the boats?','Hi there! Have you tried the elevator yet?']
- let line=lines[j%lines.length]
- if(/tower|elevator|lift/.test(q))line='Press M, then CN Tower. You can ride right up to the observation deck.'
- else if(/redeem|reward|coupon/.test(q))line='Press R to see your rewards. Ask the shopkeeper to redeem one.'
- else if(/weather|snow|winter|season/.test(q))line='Open Settings and choose Winter. The market is on the east side.'
- else if(/boat|yacht/.test(q))line='Meet me at the east dock! Choose Yacht on the map to take the helm.'
- else if(/help|quest|where/.test(q))line=clue()
- else if(/thank/.test(q))line='Any time! See you around the harbour.'
- else if(/how are|how.s it/.test(q))line='Doing well! I’ve been watching the geese by the docks. How about you?'
- else if(!/\b(hey|hello|hi|yo|hiya)\b/.test(q))line=['I’m thinking of grabbing a coffee. Want to join?','What’s your favourite spot on the waterfront?','I’m by the pier if you want to explore.'][j%3]
- publish(person,line,true);cue('chat')
-}
 $('chatForm').onsubmit=e=>{
  e.preventDefault()
  const text=$('chatText').value.trim()
- if(!text||performance.now()-lastSent<400)return
- lastSent=performance.now();if(chatPartner){$('chatText').value='';return privateSend(text)}publish(s.name,text);$('chatText').value=''
- clearTimeout(replyTimer)
- replyTimer=setTimeout(()=>{lastReply=performance.now();npcAnswer(text)},Math.max(850,4300-(performance.now()-lastReply)))
+ if(!text)return
+ if(chatPartner&&chatPartner!==friendScope){
+  $('chatText').value=''
+  return privateSend(text)
+ }
+ if(performance.now()-lastSent<400)return
+ lastSent=performance.now();$('chatText').value=''
+ if(chatPartner===friendScope)return together.send(text)
+ publish(s.name,text)
+ const speaker=s.room<0?'Sam':owners[s.room]
+ conversations.respond(speaker,text,line=>{publish(speaker,line,true);cue('chat')},true)
 }
 $('chatbox').onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')toggleChat(false)}
 $('chatText').onfocus=()=>{keys={};joy=[0,0]}

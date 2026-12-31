@@ -50,7 +50,7 @@ function menu(){
  let links=['Map','Quests','Rewards','Wardrobe','Journal','Badges','Friends','Settings','Pledges','Demo']
  let actions=['atlas','journal','wallet','profile','memories','awards','friends','settings','donations','present']
  let tiles=links.map((label,i)=>btn(icon(symbols[i])+label,actions[i]+'()')).join('')
- pop('Harbourfront','<canvas width="340" height="70" id="skyline"></canvas><div class="ribbon"><span>PIER 6　/　TORONTO</span><span>'+done()+' of 5 stories</span></div><div id="destinations">'+tiles+'</div><div class="resumeRow">'+btn('▶　Resume','closeUI()','gold')+btn(driving?'Park car':'Drive car','enterCar();closeUI()')+btn('Unstick','unstick()')+btn('Home','closeUI();showHome()')+'</div><div class="keys">WASD move　 Shift run　 Space jump　 V camera　 E interact　 T chat　 H wave　 B cheer　 C photo　 J journal</div>','PixelToronto　 •　 Paused')
+ pop('Harbourfront','<canvas width="340" height="70" id="skyline"></canvas><div class="ribbon"><span>PIER 6　/　TORONTO</span><span>'+done()+' of 5 stories</span></div><div id="destinations">'+tiles+'</div><div class="resumeRow">'+btn('▶　Resume','closeUI()','gold')+btn(driving?'Park car':'Drive car','enterCar();closeUI()')+btn('Unstick','unstick()')+btn('Home','closeUI();showHome()')+btn('Play together','together.menuRoom()','gold')+'</div><div class="keys">WASD move　 Shift run　 Space jump　 V camera　 E interact　 T chat　 H wave　 B cheer　 C photo　 J journal</div>','PixelToronto　 •　 Paused')
  $('panel').classList.add('pause');postcardHeader()
 }
 

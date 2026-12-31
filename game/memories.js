@@ -74,17 +74,26 @@ async function memories(tab='All'){
  }catch{grid.textContent='Allow site storage to save your memories.'}
 }
 // The world room uses the shared transport. Conversations with neighbours never leave this device.
-let chatPartner='',lastContact='',directClock
+const friendScope='@friend'
+let chatPartner='',lastContact=''
 const threads=new Map()
 function chatScope(name=''){
+ if(chatPartner!==name)$('chatText').value=''
  chatPartner=name
+ const friend=name===friendScope
+ $('connection').hidden=!!name
+ $('chatMode').hidden=!name
+ $('chatMode').textContent=friend?'Friend only':'NPC · Local'
+ $('friendLog').hidden=!friend
+ $('friendTab').classList.toggle('active',friend)
+ if(friend)together.read()
  $('chatActivity').hidden=!name
  $('chatActivity').innerHTML=name&&localNames.includes(name)?socialOptions(localNames.indexOf(name)):''
- $('log').hidden=!!name;$('privateLog').hidden=!name
+ $('log').hidden=!!name;$('privateLog').hidden=friend||!name
  $('worldTab').classList.toggle('active',!name);$('localTab').classList.toggle('active',!!name)
  $('localTab').hidden=!lastContact;$('localTab').textContent=lastContact
- $('chatText').placeholder=name?'Message '+name+'…':'Message the harbour…'
- if(name){
+ $('chatText').placeholder=friend?'Message your friend…':name?'Message '+name+'…':'Message the harbour…'
+ if(name&&!friend){
   let log=$('privateLog');log.replaceChildren()
   for(let entry of threads.get(name)||[]){
    let row=document.createElement('p'),label=document.createElement('b');label.textContent=entry[0]+'  '
@@ -108,15 +117,12 @@ function directChat(name){
  toggleChat(true);chatScope(name)
 }
 function privateSend(text){
- let person=chatPartner,thread=threads.get(person),id=localNames.indexOf(person)
- thread.push([s.name,text]);chatScope(person)
- clearTimeout(directClock)
- directClock=setTimeout(()=>{
-  let n=thread.length/2|0
-  let answer=/\b(hi|hello|hey)\b/i.test(text)?'Hey '+s.name+'! Good to see you.':/food|eat|order|hungry/i.test(text)?'Try the stalls in the east market. You can take lunch to the park.':/photo|camera|picture/i.test(text)?'Press C to save this view in your journal.':/tower|elevator/i.test(text)?'Choose CN Tower on the map. Follow the windows around to the café.':id>=0?nextLine(id,n):['The lake looks beautiful from up here.','I’m thinking about stopping at the market later.','Which part of the waterfront do you like best?'][n%3]
+ let person=chatPartner,thread=threads.get(person)
+ thread.push([s.name,text]);if(thread.length>36)thread.shift();chatScope(person)
+ conversations.respond(person,text,answer=>{
   thread.push([person,answer]);if(thread.length>36)thread.splice(0,2)
   if(chatPartner===person&&chatOpen()){chatScope(person);cue('chat')}
- },860)
+ })
 }
 function localChat(name,id){
  directChat(name)

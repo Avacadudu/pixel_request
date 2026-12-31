@@ -164,6 +164,7 @@ function stopYacht(){
 }
 function returnYacht(){stopYacht();overlook(24,35,1.57,.22)}
 function boardYacht(){
+ if(needsChart())return plotCourse()
  resetView();s.room=-1;first=false;sailing=true;boatAngle=yaw=Math.PI;tilt=.27;sailSpeed=0;s.x=18;s.z=33
  $('pov').textContent='Centre view';$('jump').textContent='Brake'
  closeUI();msg(hint('W / S throttle · A / D turn · Space brake · E return to dock','Joystick sails and steers · Brake stops · Tap the gold button to return'))
@@ -330,7 +331,6 @@ function extraInteractions(){
  let p=crossingPeople.find(g=>distance(g.position.x,g.position.z)<1.35)
  if(p)return offer('Chat with '+localNames[p.localId],()=>localChat(localNames[p.localId],p.localId))
  for(let [i,x] of marketX.entries())if(distance(x,1)<2.9)return offer('Browse stall',()=>stall(i))
- for(let j=0;j<4;j++)if(s.stats[j].stage===2&&distance(...stops[j])<2.15)return offer('Finish '+names[j],()=>finish(j))
  if(distance(5,22)<2.5)return offer('Read plaque',()=>pop('Sundial Folly','A split sphere frames the changing light beside the lake. Try a sunset view.<p>'+btn('Sunset','s.time=1;closeUI()')+'</p>','Harbour Square Park'))
  if(near==='Open map'){
   let furry=animals.find(a=>!a.duck&&distance(a.g.position.x,a.g.position.z)<1.86)

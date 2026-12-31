@@ -4,7 +4,7 @@ import hashlib
 import re
 g=Path('game')
 a=(g/'index.html').read_text()
-a+="<!--"+(g/"THREE-LICENSE").read_text()+"\nCopyright (c) 2009 Kazuhiko Arase (QR generator, same MIT terms).-->"
+a+="<!--"+(g/"PEERJS-LICENSE").read_text()+"\n"+(g/"THREE-LICENSE").read_text()+"\nCopyright (c) 2009 Kazuhiko Arase (QR generator, same MIT terms).-->"
 for f in g.glob('*.js'):
  a=a.replace(f'<script src="{f.name}"></script>','<script>\n'+f.read_text().replace('</script>','<\\/script>')+'\n</script>')
 for sound in g.glob('*.m4a'):

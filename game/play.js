@@ -28,9 +28,9 @@ function update(){town.visible=s.room<0;inside.visible=!town.visible;if(!seat&&!
 $('exit').hidden=s.room<0;coinHud();let a=target();$('track').innerHTML='<small>'+(a?names[a[3]]:'District complete')+'</small>'+(a?a[2]:'View journal');resize()}
 function go(i){cue("door");resetView();seat=false;s.room=i;s.x=-1.12;s.z=2.1;yaw=0;zoom=1;s.stats[i].visits++;closeUI();player.rotation.y=Math.PI}
 function leave(){resetView();let i=s.room;if(i<0)return;s.room=-1;s.x=xs[i];s.z=-2;player.rotation.y=0;zoom=1;yaw=0;closeUI()}
-function settings(){pop('Settings',btn('Lighting','lightingMenu()')+btn(s.muted?'Unmute sound':'Mute sound','s.muted=!s.muted;setVolume();save();settings()')+btn('Sound test','testSound()')+liveSetting()+seasonSettings()+'<p>Weather</p>'+weatherLabels.map((a,i)=>btn(a,'s.weather='+i+';closeUI()',s.weather===i?'gold':'')).join('')+'<p>Time of day</p>'+['Day','Sunset','Night','Cycle'].map((a,i)=>btn(a,'s.time='+i+';closeUI()',s.time==i?'gold':'')).join('')+'<hr>'+btn(s.low?'Enable shadows':'Performance mode','s.low=!s.low;closeUI()')+btn('Fullscreen','full()')+btn('Reset game','resetAsk()')+'<p class="fine">'+DISCLAIMER+'</p>')}
+function settings(){pop('Settings',btn('Lighting','lightingMenu()')+btn(s.muted?'Unmute sound':'Mute sound','s.muted=!s.muted;setVolume();save();settings()')+btn('Sound test','testSound()')+liveSetting()+seasonSettings()+'<p>Weather</p>'+weatherLabels.map((a,i)=>btn(a,'s.weather='+i+';closeUI()',s.weather===i?'gold':'')).join('')+'<p>Time of day</p>'+['Day','Sunset','Night','Cycle'].map((a,i)=>btn(a,'s.time='+i+';closeUI()',!s.live&&s.time==i?'gold':'')).join('')+'<hr>'+btn(s.low?'Enable shadows':'Performance mode','s.low=!s.low;closeUI()')+btn('Fullscreen','full()')+btn('Reset game','resetAsk()')+'<p class="fine">'+DISCLAIMER+'</p>')}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>msg('Use browser fullscreen'));else msg('Use browser fullscreen')}
-function friends(){pop('Meet Sam','<p>Sam knows the best shortcuts along the lake. Invite Sam to walk with you or ask about your next stop.</p>'+btn(s.friend?'End walk':'Invite Sam','s.friend=!s.friend;closeUI()')+btn('Chat with Sam','localChat(localNames[0],0)')+btn('Wave','closeUI();gesture(1);msg(\'You wave to the neighbourhood\')')+btn('Cheer','closeUI();gesture(2)')+btn('Need a clue?','closeUI();msg(\'Sam: Check your map for the gold circle.\')'))}
+function friends(){pop('Friends',btn('Play together','together.menuRoom()','gold')+'<p>Sam knows the best shortcuts along the lake. Invite Sam to walk with you or ask about your next stop.</p>'+btn(s.friend?'End walk':'Invite Sam','s.friend=!s.friend;closeUI()')+btn('Chat with Sam','localChat(localNames[0],0)')+btn('Wave','closeUI();gesture(1);msg(\'You wave to the neighbourhood\')')+btn('Cheer','closeUI();gesture(2)')+btn('Need a clue?','closeUI();msg(\'Sam: Check your map for the gold circle.\')'))}
 function awards(){pop('Harbourfront '+done()+'/5',btn('My postcards','postcards()')+'<p>'+festivals.filter((n,i)=>s.badges?.[i]).map(n=>'★ '+n).join(' · ')+'</p>'+names.map((n,i)=>'<p>'+ (s.stats[i].code?'★ '+['Honey pin','Coffee bean pin','Art collector pin','Garden pin','Sailing pin'][i]:'◇ '+n)+'</p>').join('')+'<hr><p>First visit each day: +25 Harbour Coins.</p>'+btn('Open journal','journal()'))}
 function drawMap(el,large){
  const c=el.getContext('2d'),w=el.width,h=el.height,X=x=>(x+84)*w/182,Y=z=>(z+70)*h/132
@@ -52,6 +52,7 @@ function drawMap(el,large){
  label(21,-16,'QUEENS QUAY W',cream);label(46,1,'Harbour Square Park');label(5,21,'Sundial Folly');label(10,35,'LAKE ONTARIO');label(-10,12,'York St Slip')
  dot(5,24.75,'#866448',5);rect(auto.position.x-2,-18.6,4,2.3,'#df5036')
  let a=target();if(a)dot(a[0],a[1],yellow,8)
+ together.mapFriend(dot,label)
  dot(s.room<0?s.x:xs[s.room],s.room<0?s.z:-3,cream,7)
 }
 function skylineView(){
@@ -62,9 +63,9 @@ function lake(){resetView();s.room=-1;s.x=0;s.z=11.35;seat=false;yaw=Math.PI;zoo
 function overlook(x,z,angle,elevation){
  resetView();s.room=-1;s.x=x;s.z=z;yaw=angle;tilt=elevation;zoom=.64;closeUI()
 }
-function atlas(){pop('Harbourfront','<canvas id=map width=840 height=370></canvas><p>White = you　 Gold = objective　 North is up</p>'+shops.map((a,i)=>btn((i+1)+' · '+a,'go('+i+')')).join('')+btn('York Street Slip','overlook(-5.74,5,1.95,.24)')+btn('Water taxi','taxiMenu(taxiDock)','gold')+btn('Queens Quay','overlook(-21,-10.8,0,-.19)')+btn('Yacht','boardYacht()','gold')+btn('CN Tower','visitTower()')+btn('Skyline view','skylineView()')+btn('Ride 509','boardTram(2)')+btn(festivals[s.season],'festival()','gold')+btn(s.season===3?'Winter market':'East market','overlook(70,6,-.29,.16)')+btn('Park','overlook(43,8,0,.15)')+btn('Sundial Folly','overlook(5,18,Math.PI,.14)')+btn(driving?'Park car':'Drive car','enterCar();closeUI()','gold')+btn('Lake view','lake()')+btn('City view','resetView();s.room=-1;s.x=0;s.z=5;yaw=0;zoom=1;closeUI()')+'<p>Choose a shop to enter directly.</p>','Queens Quay / Fast travel',true);drawMap($('map'),true)}
+function atlas(){pop('Harbourfront','<canvas id=map width=840 height=370></canvas><p>White = you　 Gold = objective　 '+(together.connected()?'Teal = friend':'North is up')+'</p>'+shops.map((a,i)=>btn((i+1)+' · '+a,'go('+i+')')).join('')+btn('York Street Slip','overlook(-5.74,5,1.95,.24)')+btn('Water taxi','taxiMenu(taxiDock)','gold')+btn('Queens Quay','overlook(-21,-10.8,0,-.19)')+btn('Yacht','boardYacht()','gold')+btn('CN Tower','visitTower()')+btn('Skyline view','skylineView()')+btn('Ride 509','boardTram(2)')+btn(festivals[s.season],'festival()','gold')+btn(s.season===3?'Winter market':'East market','overlook(70,6,-.29,.16)')+btn('Park','overlook(43,8,0,.15)')+btn('Sundial Folly','overlook(5,18,Math.PI,.14)')+btn(driving?'Park car':'Drive car','enterCar();closeUI()','gold')+btn('Lake view','lake()')+btn('City view','resetView();s.room=-1;s.x=0;s.z=5;yaw=0;zoom=1;closeUI()')+'<p>Choose a shop to enter directly.</p>','Queens Quay / Fast travel',true);drawMap($('map'),true)}
 function journal(){pop('Quest journal',(s.geeseSeen?'<p>Field notes · Canada goose spotted</p>':'')+names.map((a,i)=>'<h3>'+a+'</h3>'+shops[i]+' · '+(s.stats[i].code?'Complete':s.stats[i].stage?'In progress':'Available')+' '+btn('Visit','go('+i+')')).join('')+'<hr>'+clue()+'<p>'+btn('Open map','atlas()')+btn('My journal','memories()')+btn('Badges','awards()')+'</p>')}
-function clue(){let a=target();return a&&s.stats[a[3]].stage===2?tasks[a[3]]:a?'Meet '+owners[a[3]]+' at '+a[2]+'.':'All souvenirs collected.'}
+function clue(){let a=target();return a&&s.stats[a[3]].stage===2?taskText(a[3]):a?'Meet '+owners[a[3]]+' at '+a[2]+'.':'All souvenirs collected.'}
 let prior
 function pitch(){if(!s.fast){prior=structuredClone(s);try{localStorage.ptPrior=JSON.stringify(s)}catch{}}s={...fresh(),...lookOf(s),volume:s.volume,muted:s.muted,season:s.season,weather:s.weather,time:s.live?s.time:0,low:s.low,welcomed:s.welcomed,live:s.live,liveClock:s.liveClock};s.fast=true;s.coins=300;s.lastVisit=today();restart();go(0)}
 function resume(){try{prior=prior||JSON.parse(localStorage.ptPrior)}catch{}s={...fresh(),...prior};restart()}
@@ -90,7 +91,7 @@ for(let x of [-26,-17,-5,8.56,15,26]){
 }
 if(taxiTrip){near='Skip ride · '+taxiStops[taxiTrip.to][0];action=()=>endTaxi(true)}else if(aboard){[near,action]=tramAction()}else if(onDeck()){[near,action]=deckAction()}else if(sailing){near='Return to marina';action=returnYacht}else if(liftMode){near=liftDir<0?'Descending':liftDir>0?'Going up':'Ride down';action=()=>{if(!liftDir)descend()}}else if(driving){near='Park · '+Math.round(Math.abs(throttle)*3.6)+' km/h';action=parkCar}
 else if(s.room<0&&distance(auto.position.x,auto.position.z)<5.53){near='Drive car';action=enterCar}
-else if(!seat&&near!=='Sit down')nearbyLocal();if(!aboard&&!liftMode){extraInteractions();districtInteraction();stopAction();charityAction()}$('act').textContent=actLabel(near)}
+else if(!seat&&near!=='Sit down')nearbyLocal();if(!aboard&&!liftMode){extraInteractions();districtInteraction();stopAction();charityAction();deliveryAction()}$('act').textContent=actLabel(near)}
 function interact(){if(!openUI()){proximity();action()}}
 let uiIcons=['M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3z M8 2v17M16 5v17','M3 7h18v4a1 1 0 0 0 0 4v4H3v-4a1 1 0 0 0 0-4z M15 8v2m0 2v2m0 2v2','M12 21L3 12C-2 4 7 -1 12 6C17 -1 26 4 21 12Z']
 $('tools').innerHTML=uiIcons.map((d,i)=>'<button title="'+['Map','Rewards','Pledges'][i]+'" onclick="'+['atlas()','wallet()','donations()'][i]+'"><svg width=22 height=22 viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2><path d="'+d+'"/></svg></button>').join('')
@@ -205,6 +206,6 @@ proximity()
 let a=goal
 if(a&&!aboard&&!room&&!liftMode&&!sailing&&!driving&&!(a[3]>=0&&Math.abs(s.x-xs[a[3]])<5.2&&s.z< -4.2)){let [gx,gz]=a;let q=new T.Vector3(gx,3.15,gz);cam.updateMatrixWorld();q.project(cam);$('mark').hidden=q.z>1||Math.abs(q.x)>.98||Math.abs(q.y)>.94;$('mark').style.left=(q.x+1)*50+'%';$('mark').style.top=(1-q.y)*50+'%'}else $('mark').hidden=true
 animateHarbour(t,room,dt)
-exploreFrame(t,dt);detailsFrame(t,dt);lifeFrame(t,dt);reflectLake(t);if(tick%6===1)drawMap($('mini'),false);R.render(scene,cam)
+exploreFrame(t,dt);detailsFrame(t,dt);lifeFrame(t,dt);reflectLake(t);together.render(t,dt);if(tick%6===1)drawMap($('mini'),false);R.render(scene,cam)
 }
 scene.background=new T.Color();rebuild();update();requestAnimationFrame(frame);setInterval(save,1500)

@@ -45,6 +45,7 @@ function towerSection(bottom,top,r1,r2,color){
 // leaves an uninterrupted panorama through the glass.
 const outerGlass=new T.Mesh(new T.CylinderGeometry(7.775,7.775,3.77,96,1,true),new T.MeshStandardMaterial({color:'#315266',metalness:.18,roughness:.26}))
 outerGlass.position.y=1.79;pod.add(outerGlass)
+const skyMenu=['Latte','Croissant','Berry tart']
 const onDeck=()=>liftMode&&liftDir===0
 function guest(parent,name,x,z,angle,i){
  let g=person(parent,['#ab4947','#297066','#c18b43','#577395','#a9597a'][i%5],[iron,wood,'#e0b786'][i%3],['#d59464','#f6b986','#8c5037'][i%3],i%7,i%5===2,false,{accessory:i%6})
@@ -113,7 +114,7 @@ function deckAction(){
  let person=levelPeople.slice(1).find(g=>distance(-46+g.position.x,-64+g.position.z)<1.5)
  if(person)return ['Chat with '+person.givenName,()=>directChat(person.givenName)]
  if(distance(-46,-58.87)<2.16)return ['Ride down',descend]
- if(distance(-46,-69.63)<2.55)return ['Order at Sky Café',()=>foodMenu('Sky Café',['Latte','Croissant','Berry tart'])]
+ if(distance(-46,-69.63)<2.55)return ['Order at Sky Café',()=>foodMenu('Sky Café',skyMenu)]
  return ['Save skyline photo',()=>snap('CN Tower · 346 m')]
 }
 // Low-floor streetcar. Its open-sided glass cabin is also the ride interior.

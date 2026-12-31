@@ -2,7 +2,7 @@
 const showHome=(()=>{
  const dialog=$('homeScreen'), scene=$('homeScene'), download=$('saveCover')
  const images={}, face=new FontFace('HarbourTitle','url('+homeArt.font+')')
- let night=false, selected=false, ready=false
+ let night=false, mode, selected=false, ready=false
  function paint(canvas,cover=false){
   if(!ready)return
   const scale=cover?1:Math.min(devicePixelRatio,2)
@@ -29,23 +29,38 @@ const showHome=(()=>{
   c.font='46px Arial';c.letterSpacing='0px'
   c.fillText('Explore virtually. Experience locally.',0,277)
  }
+ function refreshTime(){
+  const now=liveNow()
+  const clock=' · '+liveTimeText(now)
+  if($('homeClock').textContent!==clock)$('homeClock').textContent=clock
+  const [rise,set]=liveSun[now.month],hour=now.hour+now.minute/60
+  const dark=mode==='Night'||(mode==='Live'&&(hour<rise||hour>=set))
+  if(dark!==night){night=dark;paint(scene)}
+ }
  function choose(value){
-  night=value
-  $('homeDay').setAttribute('aria-pressed',String(!night))
-  $('homeNight').setAttribute('aria-pressed',String(night))
-  paint(scene)
+  mode=value
+  for(const option of ['Day','Night','Live']){
+   $('home'+option).setAttribute('aria-pressed',String(mode===option))
+  }
+  refreshTime()
  }
  function launch(demo){
   dialog.close()
-  if(selected&&!demo){
-   if(s.live)setLive(false)
-   s.time=night?2:0
+  if(selected){
+   const sync=mode==='Live'
+   if(sync!==!!s.live)setLive(sync)
+   if(!sync)s.time=night?2:0
   }
   s.welcomed=true;save();unlockSounds()
   if(demo)present()
  }
- $('homeDay').onclick=()=>{selected=true;choose(false)}
- $('homeNight').onclick=()=>{selected=true;choose(true)}
+ for(const value of ['Day','Night','Live']){
+  $('home'+value).onclick=()=>{selected=true;choose(value)}
+ }
+ setInterval(()=>{if(dialog.open)refreshTime()},10000)
+ document.addEventListener('visibilitychange',()=>{
+  if(dialog.open&&!document.hidden)refreshTime()
+ })
  $('exploreCity').onclick=()=>launch(false)
  $('playPitch').onclick=()=>launch(true)
  dialog.oncancel=e=>e.preventDefault()
@@ -72,7 +87,8 @@ const showHome=(()=>{
  return ()=>{
   selected=false
   dialog.showModal()
-  choose(s.time===2)
+  choose(s.live?'Live':s.time===2?'Night':'Day')
+  paint(scene)
  }
 })()
 showHome()

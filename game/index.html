@@ -134,8 +134,29 @@ body.touch .keys{display:none}
 #homeTime [aria-pressed=true]{background:#fff;color:#092352;border-radius:7px}
 #homeBar #saveCover{background:transparent;border-color:transparent;padding-inline:.55em}
 #homeBar #saveCover:hover{text-decoration:underline}
-@media(max-width:700px){#homeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 4vw max(18px,env(safe-area-inset-bottom))}#homeTime{margin:0}#homeTime button{flex:1;padding-inline:4px}#homeBar button{padding-inline:5px}}
-@media(max-height:500px) and (orientation:landscape){#homeBar{display:flex;padding:0 3vw 6px;gap:6px;font-size:12px}#homeBar button{padding:7px 10px}#homeTime{margin-left:auto}}
+#homeClock{font-variant-numeric:tabular-nums}
+@media(max-width:930px){#homeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 4vw max(18px,env(safe-area-inset-bottom))}#homeTime{margin:0;grid-column:1/-1;grid-row:1}#homeTime button{flex:1;padding-inline:4px}#homeBar #saveCover{grid-column:1/-1;padding:.4em}#homeBar button{padding-inline:5px}}
+@media(max-height:500px) and (min-width:640px){#homeBar{display:flex;padding:0 3vw 6px;gap:6px;font-size:12px}#homeBar button{padding:7px 10px}#homeTime{margin-left:auto}}
+@media(max-height:500px) and (max-width:639px){#homeBar{grid-template-columns:repeat(3,1fr);gap:4px;font-size:12px;padding:3px 3vw 6px}#homeBar button{padding:7px 4px}#homeBar #saveCover{grid-column:auto}}
+#handoff{display:flex;gap:8px;justify-content:center;align-items:stretch;margin:16px 0}
+#handoff button{flex:1;min-width:0;padding:13px 4px;margin:0;font-size:clamp(13px,3.6vw,16px)}
+#handoff b{display:block;font:700 22px Georgia;margin-bottom:5px}
+#handoff button:disabled{opacity:.58;cursor:default;transform:none}
+#handoff .ready{background:#24634f;color:white;border-color:#154735;box-shadow:0 3px #154735}
+#handoff.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-width:320px;margin:auto}
+#handoff.chart button{background:#cce7ee;box-shadow:none;border:1px solid #6494a2;font-size:20px;padding:9px 0}
+#handoff.chart .reef{background:#d4be98;color:#614727}
+#handoff.chart .wake{background:#286557;color:white;opacity:1}
+#handoff.chart .dock{background:#ffdb75}
+#handoffNote{min-height:1.5em;font-weight:bold;color:var(--forest)}
+#sunView{display:block;width:100%;image-rendering:pixelated;border-radius:9px}
+#sunDial{width:100%;margin:10px 0;accent-color:#245b50;touch-action:pan-y}
+#friendTag{position:fixed;pointer-events:none;transform:translate(-50%,-100%);color:white;background:#103e50ed;border:1px solid #91ecd7;border-radius:20px;padding:3px 10px;font-weight:bold;font-size:13px}
+#friendLog{height:min(24vh,171px);overflow:auto;overflow-wrap:anywhere;font-size:14px;user-select:text}
+#friendLog b{color:#ffda8c}
+#friendLog:empty:after{content:"Only your friend sees this chat."}
+#partyCode{width:min(100%,215px);letter-spacing:2px;text-transform:uppercase;user-select:text;cursor:text}
+#chatbox{max-height:85dvh;overflow:auto}
 </style>
 <canvas id=view></canvas><div id=mark><div>!</div></div>
 <div id=hud>
@@ -144,17 +165,17 @@ body.touch .keys{display:none}
 <button id=exit style="top:143px" onclick="leave()">← Exit shop</button><div id=corner><button onclick="atlas()"><canvas id=mini width=324 height=154></canvas><small id=clock></small></button><button onclick="menu()">☰ &nbsp; Menu</button></div>
 <div id=views class=row><button id=pov onclick="toggleView()">First person</button><button id=rideChat hidden onclick="directChat(cabPeople[tramDir>0?2:1].givenName)">Chat on board</button><button id=deckExit hidden onclick="descend()">Elevator ↓</button><button id=putDown hidden onclick="dropFood()">Put down</button><button onclick="snap()" title="Save photo · C">Camera</button><button id=waveBtn onclick="gesture(1)" title="Wave · H">Wave</button><button id=jump onclick="jump()">Jump ↑</button></div><div id=pad><i></i></div><button id=demo onclick="present()">▷ &nbsp; Pitch mode</button><div id=help class=ink>WASD Move　Shift Run　Drag Look　Space Jump　V View　E Use</div>
 <button id=act class=gold onclick="interact()"></button><div id=tools class=row></div></div>
-<button id=chatToggle onclick="toggleChat(true)">Chat · T</button>
+<div hidden id=friendTag></div><button id=chatToggle onclick="toggleChat(true)">Chat · T</button>
 <section id=chatbox hidden aria-label="Harbour chat">
-<header>Harbour chat <small id=connection>Demo room</small><button onclick="toggleChat(false)" aria-label="Close chat">×</button></header>
-<div class=chatTabs><button id=worldTab onclick="chatScope()">World</button><button hidden id=localTab onclick="chatScope(lastContact)"></button></div><div hidden id=privateLog aria-live=polite></div><div id=chatActivity hidden></div><div id=log aria-live=polite><div class=npc>Say hello to a neighbour.</div></div>
+<header>Harbour chat <small id=connection>World</small><small id=chatMode hidden></small><button onclick="toggleChat(false)" aria-label="Close chat">×</button></header>
+<div class=chatTabs><button id=friendTab hidden onclick="chatScope(friendScope)">Friend</button><button id=worldTab onclick="chatScope()">World</button><button hidden id=localTab onclick="chatScope(lastContact)"></button></div><div id=friendLog hidden aria-live=polite></div><div hidden id=privateLog aria-live=polite></div><div id=chatActivity hidden></div><div id=log aria-live=polite><div class=npc>Say hello to a neighbour.</div></div>
 <form id=chatForm><input id=chatText autocomplete=off maxlength=160 placeholder="Type a message…" aria-label="Message"><button>Send</button></form></section>
 <div id=altimeter hidden></div><div id=pursuit hidden></div><div id=notice hidden></div><div id=shade hidden><article id=panel></article></div>
 <dialog id="homeScreen" aria-label="PixelToronto Harbourfront">
 <canvas id="homeScene" role="img" aria-label="PixelToronto. Explore virtually. Experience locally. Toronto Harbourfront skyline and the 509 streetcar."></canvas>
 <div id="homeBar">
 <button id="exploreCity" autofocus>▶　Explore</button><button id="playPitch">Play demo</button>
-<div id="homeTime" role="group" aria-label="Time of day"><button id="homeDay" aria-pressed="true">☀︎ Day</button><button id="homeNight" aria-pressed="false">☾ Night</button></div>
+<div id="homeTime" role="group" aria-label="Time of day"><button id="homeDay" aria-pressed="true">☀︎ Day</button><button id="homeNight" aria-pressed="false">☾ Night</button><button id="homeLive" aria-pressed="false" title="Sync with Toronto’s time, season and weather">Live<span id="homeClock"></span></button></div>
 <button id="saveCover" disabled>↓　Save cover</button>
 </div></dialog>
-<script src="three.min.js"></script><script src="qrcode.js"></script><script src="wardrobe.js"></script><script src="models.js"></script><script src="world.js"></script><script src="harbour.js"></script><script src="quests.js"></script><script src="interface.js"></script><audio id="ambience" loop preload="auto" src="harbour.m4a"></audio><script src="prints.js"></script><script src="district.js"></script><script src="explore.js"></script><script src="community.js"></script><script src="details.js"></script><script src="visits.js"></script><script src="memories.js"></script><audio id="geeseSound" src="geese.m4a" preload="auto"></audio><audio id="aircraftSound" src="aircraft.m4a" preload="auto"></audio><audio id="crowdSound" src="crowd.m4a" preload="auto"></audio><audio id="showerSound" src="shower.m4a" preload="auto"></audio><script src="finishes.js"></script><script src="landscape.js"></script><script src="taxi.js"></script><script src="motion.js"></script><script src="live.js"></script><script src="store.js"></script><script src="play.js"></script><script src="homeArt.js"></script><script src="home.js"></script></html>
+<script src="three.min.js"></script><script src="qrcode.js"></script><script src="wardrobe.js"></script><script src="models.js"></script><script src="world.js"></script><script src="harbour.js"></script><script src="quests.js"></script><script src="interface.js"></script><audio id="ambience" loop preload="auto" src="harbour.m4a"></audio><script src="prints.js"></script><script src="district.js"></script><script src="explore.js"></script><script src="community.js"></script><script src="details.js"></script><script src="visits.js"></script><script src="memories.js"></script><audio id="geeseSound" src="geese.m4a" preload="auto"></audio><audio id="aircraftSound" src="aircraft.m4a" preload="auto"></audio><audio id="crowdSound" src="crowd.m4a" preload="auto"></audio><audio id="showerSound" src="shower.m4a" preload="auto"></audio><script src="finishes.js"></script><script src="landscape.js"></script><script src="taxi.js"></script><script src="motion.js"></script><script src="live.js"></script><script src="store.js"></script><script src="peerjs.min.js"></script><script src="together.js"></script><script src="conversation.js"></script><script src="play.js"></script><script src="homeArt.js"></script><script src="home.js"></script></html>
