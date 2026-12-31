@@ -135,10 +135,14 @@ function pledge(i,n){
  pop('Pledge saved','<p>'+n+' game points for '+causes[i][0]+'. No money has been sent.</p>'+external('Charity’s official donation page',causes[i][1])+btn('Done','closeUI()'),'Community giving')
 }
 const volunteers=[]
-for(let [i,x,z] of [[0,-3,5],[1,36,8.8],[0,65,4]]){
+for(let [i,x,z,message] of [
+ [0,-3,5,'Donate?'],
+ [1,36,8.8,'Share a meal?'],
+ [0,65,4,'Give today?']
+]){
  let person=guest(town,'Volunteer',x,z,0,i+2);block(x,z,.6,.65)
  part(0,1.05,.41,1.61,.74,.075,wood,cube,0,person)
- sign(0,1.06,.46,1.57,.71,'Symbolic pledge · no money',i?navy:'#35654a',cream,person)
+ sign(0,1.06,.46,1.57,.71,message,i?navy:'#35654a',cream,person)
  volunteers.push({person,i})
 }
 function charityAction(){
