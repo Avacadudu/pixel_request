@@ -1,7 +1,7 @@
 # PixelToronto — Harbourfront
 
 **[Play PixelToronto in your browser](https://avacadudu.github.io/pixel_request/PixelToronto.html?v=3c066e86f1ce)**
-
+**[file:///Users/yilin/orca/workspaces/pixel_request/sprat/PixelToronto.html]**
 Explore Toronto’s waterfront in a 3D browser game. Ride the 509 streetcar, help local shopkeepers with short quests, and collect in-game rewards. The entire neighbourhood fits in one HTML file you can play offline.
 
 ![PixelToronto home screen showing the CN Tower, Lake Ontario and a red 509 streetcar](docs/harbourfront.png)
