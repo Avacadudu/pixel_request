@@ -122,6 +122,20 @@ body.touch .keys{display:none}
  #closet+p{margin:8px 0 0}#closet+p button{padding:7px 14px}
 }
 @media(max-width:540px){article.big #map~button{padding:6px 9px;margin:2px;font-size:13px}article.big{max-height:95dvh}}
+#homeScreen{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;color:white;background:#061e51;overflow:hidden}
+#homeScreen[open]{display:flex;flex-direction:column}
+#homeScene{display:block;width:100%;min-height:0;flex:1}
+#homeBar{display:flex;gap:1vw;align-items:center;padding:0 5.6vw 2.4vh;background:inherit;font:700 clamp(14px,1.25vw,22px)/1.2 Arial,sans-serif}
+#homeBar button{padding:.85em 1.45em;color:white;background:#123877;border:1px solid #5072a3;border-radius:9px;white-space:nowrap}
+#homeBar #exploreCity{color:#061e51;background:#ffdb38;border-color:#ffdb38}
+#homeBar button:focus-visible{outline:3px solid white;outline-offset:3px}
+#homeTime{margin-left:auto;display:flex;background:#031538;border-radius:10px;padding:4px}
+#homeTime button{background:transparent;border:none;padding:.65em 1em;color:#b9d4ff}
+#homeTime [aria-pressed=true]{background:#fff;color:#092352;border-radius:7px}
+#homeBar #saveCover{background:transparent;border-color:transparent;padding-inline:.55em}
+#homeBar #saveCover:hover{text-decoration:underline}
+@media(max-width:700px){#homeBar{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 4vw max(18px,env(safe-area-inset-bottom))}#homeTime{margin:0}#homeTime button{flex:1;padding-inline:4px}#homeBar button{padding-inline:5px}}
+@media(max-height:500px) and (orientation:landscape){#homeBar{display:flex;padding:0 3vw 6px;gap:6px;font-size:12px}#homeBar button{padding:7px 10px}#homeTime{margin-left:auto}}
 </style>
 <canvas id=view></canvas><div id=mark><div>!</div></div>
 <div id=hud>
@@ -136,4 +150,11 @@ body.touch .keys{display:none}
 <div class=chatTabs><button id=worldTab onclick="chatScope()">World</button><button hidden id=localTab onclick="chatScope(lastContact)"></button></div><div hidden id=privateLog aria-live=polite></div><div id=chatActivity hidden></div><div id=log aria-live=polite><div class=npc>Say hello to a neighbour.</div></div>
 <form id=chatForm><input id=chatText autocomplete=off maxlength=160 placeholder="Type a message…" aria-label="Message"><button>Send</button></form></section>
 <div id=altimeter hidden></div><div id=pursuit hidden></div><div id=notice hidden></div><div id=shade hidden><article id=panel></article></div>
-<script src="three.min.js"></script><script src="qrcode.js"></script><script src="wardrobe.js"></script><script src="models.js"></script><script src="world.js"></script><script src="harbour.js"></script><script src="quests.js"></script><script src="interface.js"></script><audio id="ambience" loop preload="auto" src="harbour.m4a"></audio><script src="prints.js"></script><script src="district.js"></script><script src="explore.js"></script><script src="community.js"></script><script src="details.js"></script><script src="visits.js"></script><script src="memories.js"></script><audio id="geeseSound" src="geese.m4a" preload="auto"></audio><audio id="aircraftSound" src="aircraft.m4a" preload="auto"></audio><audio id="crowdSound" src="crowd.m4a" preload="auto"></audio><audio id="showerSound" src="shower.m4a" preload="auto"></audio><script src="finishes.js"></script><script src="landscape.js"></script><script src="taxi.js"></script><script src="motion.js"></script><script src="live.js"></script><script src="store.js"></script><script src="play.js"></script></html>
+<dialog id="homeScreen" aria-label="PixelToronto Harbourfront">
+<canvas id="homeScene" role="img" aria-label="PixelToronto. Explore virtually. Experience locally. Toronto Harbourfront skyline and the 509 streetcar."></canvas>
+<div id="homeBar">
+<button id="exploreCity" autofocus>▶　Explore</button><button id="playPitch">Play demo</button>
+<div id="homeTime" role="group" aria-label="Time of day"><button id="homeDay" aria-pressed="true">☀︎ Day</button><button id="homeNight" aria-pressed="false">☾ Night</button></div>
+<button id="saveCover" disabled>↓　Save cover</button>
+</div></dialog>
+<script src="three.min.js"></script><script src="qrcode.js"></script><script src="wardrobe.js"></script><script src="models.js"></script><script src="world.js"></script><script src="harbour.js"></script><script src="quests.js"></script><script src="interface.js"></script><audio id="ambience" loop preload="auto" src="harbour.m4a"></audio><script src="prints.js"></script><script src="district.js"></script><script src="explore.js"></script><script src="community.js"></script><script src="details.js"></script><script src="visits.js"></script><script src="memories.js"></script><audio id="geeseSound" src="geese.m4a" preload="auto"></audio><audio id="aircraftSound" src="aircraft.m4a" preload="auto"></audio><audio id="crowdSound" src="crowd.m4a" preload="auto"></audio><audio id="showerSound" src="shower.m4a" preload="auto"></audio><script src="finishes.js"></script><script src="landscape.js"></script><script src="taxi.js"></script><script src="motion.js"></script><script src="live.js"></script><script src="store.js"></script><script src="play.js"></script><script src="homeArt.js"></script><script src="home.js"></script></html>

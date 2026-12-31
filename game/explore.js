@@ -355,6 +355,7 @@ function setVolume(){
  if(engineGain)engineGain.gain.setTargetAtTime((s.muted?0:s.volume)*(sailing?.074:driving?.055:0),audioContext.currentTime,.18)
 }
 function unlockSounds(){
+ if($('homeScreen').open)return
  if(!audioContext&&window.AudioContext){
   audioContext=new AudioContext()
   engine=audioContext.createOscillator();engine.type='triangle'

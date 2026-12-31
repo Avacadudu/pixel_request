@@ -150,7 +150,7 @@ let last=performance.now(),prev=-1, tick=0
 function frame(now){
 requestAnimationFrame(frame)
 let dt=Math.min(.08,(now-last)/1000);last=now
-if(openUI()&&tick>0)return
+if((openUI()||$('homeScreen').open)&&tick>0)return
 elapsed+=dt;let t=elapsed;tick++
 let x=(+!!(keys.d||keys.arrowright))-(+!!(keys.a||keys.arrowleft))+joy[0],z=(+!!(keys.s||keys.arrowdown))-(+!!(keys.w||keys.arrowup))+joy[1],m=Math.max(1,Math.hypot(x,z)),v=dt*(keys.shift?11.6:5.35)/m,dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v
 let beforeX=s.x,beforeZ=s.z
@@ -208,5 +208,3 @@ animateHarbour(t,room,dt)
 exploreFrame(t,dt);detailsFrame(t,dt);lifeFrame(t,dt);reflectLake(t);if(tick%6===1)drawMap($('mini'),false);R.render(scene,cam)
 }
 scene.background=new T.Color();rebuild();update();requestAnimationFrame(frame);setInterval(save,1500)
-// Let the scene draw first: the card freezes and blurs whatever is behind it.
-if(!s.welcomed)setTimeout(()=>{if(!openUI())welcome()},450)

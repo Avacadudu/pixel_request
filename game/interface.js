@@ -50,7 +50,7 @@ function menu(){
  let links=['Map','Quests','Rewards','Wardrobe','Journal','Badges','Friends','Settings','Pledges','Demo']
  let actions=['atlas','journal','wallet','profile','memories','awards','friends','settings','donations','present']
  let tiles=links.map((label,i)=>btn(icon(symbols[i])+label,actions[i]+'()')).join('')
- pop('Harbourfront','<canvas width="340" height="70" id="skyline"></canvas><div class="ribbon"><span>PIER 6　/　TORONTO</span><span>'+done()+' of 5 stories</span></div><div id="destinations">'+tiles+'</div><div class="resumeRow">'+btn('▶　Resume','closeUI()','gold')+btn(driving?'Park car':'Drive car','enterCar();closeUI()')+btn('Unstick','unstick()')+'</div><div class="keys">WASD move　 Shift run　 Space jump　 V camera　 E interact　 T chat　 H wave　 B cheer　 C photo　 J journal</div>','PixelToronto　 •　 Paused')
+ pop('Harbourfront','<canvas width="340" height="70" id="skyline"></canvas><div class="ribbon"><span>PIER 6　/　TORONTO</span><span>'+done()+' of 5 stories</span></div><div id="destinations">'+tiles+'</div><div class="resumeRow">'+btn('▶　Resume','closeUI()','gold')+btn(driving?'Park car':'Drive car','enterCar();closeUI()')+btn('Unstick','unstick()')+btn('Home','closeUI();showHome()')+'</div><div class="keys">WASD move　 Shift run　 Space jump　 V camera　 E interact　 T chat　 H wave　 B cheer　 C photo　 J journal</div>','PixelToronto　 •　 Paused')
  $('panel').classList.add('pause');postcardHeader()
 }
 
@@ -63,7 +63,3 @@ addEventListener('pointerdown',e=>{let t=e.pointerType==='touch';if(t!==touchUI)
 touchLabels()
 // A clicked button must not stay focused, or Space (jump) presses it again. Keyboard activation keeps focus.
 document.addEventListener('click',e=>{if(e.detail)e.target.closest?.('button')?.blur()})
-function welcome(){
- s.welcomed=true;save()
- pop('PixelToronto — Harbourfront','<p>Explore a pixel Toronto waterfront where helping a local shop earns a reward you redeem at the shop counter in the game (demo item, no cash value).</p><div class="welcome">'+btn('▶　Play demo','closeUI();present()','gold')+btn('Explore','closeUI()')+'</div><p class="controls">'+hint('WASD move · Shift run · Drag to look · E interact · M map · Esc menu','Joystick to move · Drag to look · Tap the gold button to interact · Menu for the map')+'</p>','Welcome to Pier 6')
-}
