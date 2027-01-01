@@ -161,7 +161,7 @@ const conversations=(()=>{
  }
  function priceOf(g){
   if(!g.price)return 'It’s free! '+(g.shop==='tower'?'Just ask at the Sky Café counter.':'Walk up to the stand and pick what you want.')
-  return 'The '+g.label+' costs '+g.price+' Harbour Coins.'+(s.coins<g.price?' You’re '+(g.price-s.coins)+' short. Want a free option?':' You’ve got enough.')
+  return 'The '+g.label+' costs '+money(g.price)+' CAD.'+(s.balanceCents<g.price?' You’re '+money(g.price-s.balanceCents)+' short. Want a free option?':' You’ve got enough.')
  }
  function errands(text,name,m){
   const q=normalQuestion(text).replace(/\b(?:hungr+y+|hungy|hungery|hunrgy|hungr)\b/g,'hungry')
@@ -175,8 +175,8 @@ const conversations=(()=>{
   if(old){
    const g=old.item
    if(/^(?:where|where at|where exactly|whereabouts|where (?:is|are|can i find|do i find)|where's|wheres|how (?:do i|can i|to) get (?:there|to it)|how far|directions|show me)(?: (?:that|it|this|there|they|the place|the shop|the store|again|from here|can i get (?:it|one)|is that exactly))?$/.test(q))return directions(g)
-   if(/^(?:how much|what does it cost|what's the price|is it free|can i afford|how many coins|price)\b/.test(q)){
-    old.free=g.price>s.coins
+   if(/^(?:how much|what does it cost|what's the price|is it free|can i afford|how many dollars|price)\b/.test(q)){
+    old.free=g.price>s.balanceCents
     return priceOf(g)
    }
    if(/^(?:what (?:do they|do you|else do they) (?:have|sell|serve)|what's on (?:the|their) menu|what can i get there|menu)$/.test(q)){
@@ -191,7 +191,7 @@ const conversations=(()=>{
    if(/^(?:thank you|thanks|ty|thx|tysm)\b/.test(q))return 'Anytime! Hope you find something good.'
    if(/^(?:yes|yeah|sure|ok|okay|yep|sounds good|lets go|let\x27s go|i\x27ll take it)$/.test(q)&&!old.free&&!old.suggestOther)return directions(g)
   }
-  const cheaper=/\b(?:something free|anything free|free food|cheaper|too expensive|no coins|no money|i(?:'m| am|m) broke|can'?t afford)\b/.test(q)||old?.free&&/^(?:yes|yeah|sure|ok|okay|yep)$/.test(q)
+  const cheaper=/\b(?:something free|anything free|free food|cheaper|too expensive|no money|i(?:'m| am|m) broke|can'?t afford)\b/.test(q)||old?.free&&/^(?:yes|yeah|sure|ok|okay|yep)$/.test(q)
   const other=old&&((old.suggestOther&&/^(yes|yeah|sure|ok|okay|yep)$/.test(q))||/^(?:nah|nope|no|what else|anything else|somewhere else|something else|any other options|i don'?t (?:like|want) (?:it|that|those)|not that)$/.test(q))
   const hungry=/\b(?:hungry|starving|peckish|starvin|hangry|hunger|need food|grab a bite|something to eat|place to eat|where (?:can i|should i|to) eat|haven'?t eaten|want food|wanna eat|snack|breakfast|lunch|dinner)\b/.test(q)
   const thirsty=/\b(?:thirsty|something to drink|want a drink|need a drink|need caffeine)\b/.test(q)
@@ -217,7 +217,7 @@ const conversations=(()=>{
   if(!item&&missing)unavailable=missing[0]
   if(!item&&!unavailable&&askFor){
    const specific=q.match(/(?:get me|bring me|give me|grab me|buy me|i want|i need|i'd like|can i have|can i get) (?:a |an |some )?(.{1,42})$/)
-   if(specific&&!hungry&&!thirsty&&!/^(?:to |you |help|a ride|directions|coins|money|friends?|advice|something|one|it|that|a clue|a hint|clue|hint|quest|reward|boat|taxi|yacht|photo|camera|map|a break|break|rest|sleep)\b/.test(specific[1])){
+   if(specific&&!hungry&&!thirsty&&!/^(?:to |you |help|a ride|directions|money|friends?|advice|something|one|it|that|a clue|a hint|clue|hint|quest|reward|boat|taxi|yacht|photo|camera|map|a break|break|rest|sleep)\b/.test(specific[1])){
     if(old||/\b(?:taste|flavou?r|cake|chips|sandwich|rolls?|salad|curry|pancakes|smoothie|burrito|snacks?|fruit|pear|avocado|meat|rice|cake|sauce|tofu)\b/.test(specific[1]))unavailable=specific[1]
    }
   }
@@ -269,6 +269,9 @@ const conversations=(()=>{
    m.topic=m.offer=null
    return 'Let’s get you oriented. You’re the white dot on the map. '+clue()
   }
+  if(/\b(?:uber eats|doordash|real delivery|real pickup)\b/.test(need))return 'Open Food & drinks and pick Real pickup & delivery. Check the restaurant and address before ordering.'
+  if(/\b(?:uber|bus|transit|directions to pier 6)\b/.test(need))return 'Try Menu → Transport. You can copy the Pier 6 address for Uber or open transit directions.'
+  if(/\bhow (?:do|can) i (?:order|buy) (?:food|drinks?|something to eat)\b/.test(need))return 'Open Food & drinks and tap a price. You can use your wallet or try a simulated card or mobile payment.'
   const suggestion=errands(text,name,m)
   if(suggestion){m.topic=null;return suggestion}
   m.offer=null
@@ -313,7 +316,8 @@ const conversations=(()=>{
    if(/\b(mira|art studio|postcard|print)\b/i.test(q))return 'Try Lakeside Studio on the map. Mira’s working on a sunset print there.'
    if(/\b(streetcar|tram|509)\b/i.test(q))return 'Choose Ride 509 on your map. Press E on board to request a stop.'
    if(/\b(yacht|boat|sail|taxi|finn)\b/i.test(q))return 'Pick Yacht on the map to steer yourself, or Water taxi if you’d rather enjoy the view. Finn’s at West Dock Marine.'
-   if(/\b(coins?|money|rewards?|coupons?|redeem)\b/i.test(q))return 'You have '+s.coins+' Harbour Coins. Finish a shop story to earn more. Press R to check your rewards.'
+   if(/\b(rewards?|coupons?|redeem)\b/i.test(q))return 'Press R to check your rewards. You can redeem them at the shop counter.'
+   if(/\b(wallet|money|balance|deposit|apple pay|google pay)\b/i.test(q))return 'Your demo wallet has '+money(s.balanceCents)+' CAD. Tap Deposit to try a card, Apple Pay or Google Pay. No real charges.'
    if(/\b(photo|picture|camera|selfie)\b/i.test(q))return 'Press C for a photo and J to see it later. I’d frame the tower between the streetlights.'
    if(/\b(multiplayer|join my friend|play together)\b/i.test(q))return 'Open Menu → Play together. One of you hosts, and the other enters the code.'
    if(/\b(where am i|where are we)\b/i.test(q))return 'We’re at '+placeName()+' in Toronto. The white dot on your map is you.'

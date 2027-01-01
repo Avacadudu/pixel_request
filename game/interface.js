@@ -43,12 +43,14 @@ const symbols=[
  'M3 21v-2a6 6 0 0 1 12 0v2M5 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0M16 4a4 4 0 0 1 0 8M17 14q5 1 5 7',
  'M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4',
  'M12 21L3 12C-2 4 7 -1 12 6C17 -1 26 4 21 12Z',
- 'M5 3l15 9-15 9z'
+ 'M5 3l15 9-15 9z',
+ 'M3 7h14v7a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 8h2a3 3 0 0 1 0 6h-2M7 2v2M12 2v2',
+ 'M3 17V11L6 5H18L21 11V17H3ZM3 11H21M6 14H8M16 14H18M5 17V20M19 17V20'
 ]
 function icon(d){return '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
 function menu(){
- let links=['Map','Quests','Rewards','Wardrobe','Journal','Badges','Friends','Settings','Pledges','Demo']
- let actions=['atlas','journal','wallet','profile','memories','awards','friends','settings','donations','present']
+ let links=['Map','Quests','Rewards','Wardrobe','Journal','Badges','Friends','Settings','Pledges','Demo','Food & drinks','Transport']
+ let actions=['atlas','journal','wallet','profile','memories','awards','friends','settings','donations','present','foodShops','transportMenu']
  let tiles=links.map((label,i)=>btn(icon(symbols[i])+label,actions[i]+'()')).join('')
  pop('Harbourfront','<canvas width="340" height="70" id="skyline"></canvas><div class="ribbon"><span>PIER 6　/　TORONTO</span><span>'+done()+' of 5 stories</span></div><div id="destinations">'+tiles+'</div><div class="resumeRow">'+btn('▶　Resume','closeUI()','gold')+btn(driving?'Park car':'Drive car','enterCar();closeUI()')+btn('Unstick','unstick()')+btn('Home','closeUI();showHome()')+btn('Play together','together.menuRoom()','gold')+'</div><div class="keys">WASD move　 Shift run　 Space jump　 V camera　 E interact　 T chat　 H wave　 B cheer　 C photo　 J journal</div>','PixelToronto　 •　 Paused')
  $('panel').classList.add('pause');postcardHeader()

@@ -1,42 +1,62 @@
-// Harbour Coins, sandbox recharge, virtual storefronts and voucher cards. No real payment happens here.
+// Demo CAD wallet. All prices and balances are integer cents. No payment credentials are used.
 const DISCLAIMER='Student concept. Not affiliated with or endorsed by BeaverTails, CN Tower, Daily Bread Food Bank or Second Harvest.'
-const PACKS=[[500,199],[1300,499,'+8%'],[2800,999],[6000,1999]]
-// [name, coins, category, detail, carried food]
+// [name, CAD cents, category, detail, carried food]
 const STOCK=[
- [['Classic cinnamon sugar pastry',60,'Food','1 regular pastry · cinnamon sugar','Cinnamon pastry'],['Maple pastry',70,'Food','1 regular pastry · maple glaze','Maple pastry'],['Maple cookie',40,'Food','1 maple leaf cookie · 60 g','Maple cookie'],['Hot cocoa',40,'Food','1 cup · 12 oz','Cocoa'],['Mini beaver plush',220,'Souvenirs','1 plush beaver · 15 cm'],['Pier 6 postcard',90,'Postcards','1 digital postcard for your journal']],
- [['Flat white',50,'Food','1 cup · 8 oz','Flat white'],['Mocha',60,'Food','1 cup · 12 oz','Mocha'],['Canelé',50,'Food','1 vanilla canelé','Canelé'],['Croissant',50,'Food','1 butter croissant','Croissant'],['North Pier mug',180,'Souvenirs','1 ceramic mug · 12 oz, green'],['Coffee counter postcard',40,'Postcards','1 digital postcard for your journal']],
- [['Waterfront postcard',40,'Postcards','1 digital postcard for your journal'],['Small art print',90,'Souvenirs','1 waterfront print · 8 × 10 in'],['Harbour poster',200,'Souvenirs','1 poster · 18 × 24 in'],['Sketchbook',140,'Souvenirs','1 A5 sketchbook · 80 pages'],['Studio tea',30,'Food','1 cup of spiced cider · 8 oz','Hot cider']],
- [['Single rose',40,'Souvenirs','1 red rose stem · about 50 cm'],['Daisy stem',20,'Souvenirs','1 white daisy stem'],['Meadow bouquet',120,'Souvenirs','1 bouquet · 8 seasonal stems'],['Sunrise bouquet',160,'Souvenirs','1 bouquet · 12 warm-colour stems'],['Pressed-flower postcard',60,'Postcards','1 digital postcard for your journal']],
- [['Model boat',240,'Souvenirs','1 wooden sailboat · 20 cm'],['Harbour map',80,'Souvenirs','1 folded harbour chart · A3'],['Brass compass keychain',120,'Souvenirs','1 keychain compass · 4 cm'],['Marina postcard',40,'Postcards','1 digital postcard for your journal'],['Dockside lemonade',40,'Food','1 cup · 16 oz','Lemonade']]
+ [['Classic cinnamon sugar pastry',600,'Food','1 regular pastry · cinnamon sugar','Cinnamon pastry'],['Maple pastry',700,'Food','1 regular pastry · maple glaze','Maple pastry'],['Maple cookie',400,'Food','1 maple leaf cookie · 60 g','Maple cookie'],['Hot cocoa',400,'Food','1 cup · 12 oz','Cocoa'],['Mini beaver plush',2200,'Souvenirs','1 plush beaver · 15 cm'],['Pier 6 postcard',900,'Postcards','1 digital postcard for your journal']],
+ [['Flat white',500,'Food','1 cup · 8 oz','Flat white'],['Mocha',600,'Food','1 cup · 12 oz','Mocha'],['Canelé',500,'Food','1 vanilla canelé','Canelé'],['Croissant',500,'Food','1 butter croissant','Croissant'],['North Pier mug',1800,'Souvenirs','1 ceramic mug · 12 oz, green'],['Coffee counter postcard',400,'Postcards','1 digital postcard for your journal']],
+ [['Waterfront postcard',400,'Postcards','1 digital postcard for your journal'],['Small art print',900,'Souvenirs','1 waterfront print · 8 × 10 in'],['Harbour poster',2000,'Souvenirs','1 poster · 18 × 24 in'],['Sketchbook',1400,'Souvenirs','1 A5 sketchbook · 80 pages'],['Studio tea',300,'Food','1 cup of spiced cider · 8 oz','Hot cider']],
+ [['Single rose',400,'Souvenirs','1 red rose stem · about 50 cm'],['Daisy stem',200,'Souvenirs','1 white daisy stem'],['Meadow bouquet',1200,'Souvenirs','1 bouquet · 8 seasonal stems'],['Sunrise bouquet',1600,'Souvenirs','1 bouquet · 12 warm-colour stems'],['Pressed-flower postcard',600,'Postcards','1 digital postcard for your journal']],
+ [['Model boat',2400,'Souvenirs','1 wooden sailboat · 20 cm'],['Harbour map',800,'Souvenirs','1 folded harbour chart · A3'],['Brass compass keychain',1200,'Souvenirs','1 keychain compass · 4 cm'],['Marina postcard',400,'Postcards','1 digital postcard for your journal'],['Dockside lemonade',400,'Food','1 cup · 16 oz','Lemonade']]
 ]
-const coinStyle=document.createElement('style')
-coinStyle.textContent=`.coin{display:inline-block;width:.95em;height:.95em;margin:0 .3em -.12em 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0 0 18%,#ffd23f 40%,#d99a0b 78%,#a86d00);box-shadow:inset 0 0 0 .09em #b97c00;font-style:normal}#hud #coinChip{display:flex;justify-content:flex-end;gap:4px}#hud #corner #coinChip button{display:block;margin:0;padding:7px 10px;white-space:nowrap;border-radius:14px}#hud #corner #coinChip button:first-child{background:#fff5daed;border:2px solid #795a39;color:var(--forest)}#hud #corner #coinChip button:last-child{background:var(--amber);color:#49321e;border:2px solid #674728}
+const walletStyle=document.createElement('style')
+walletStyle.textContent=`#hud #walletChip{display:flex;justify-content:flex-end;gap:4px}#hud #corner #walletChip button{display:block;margin:0;padding:7px 10px;white-space:nowrap;border-radius:14px}#hud #corner #walletChip button:first-child{background:#fff5daed;border:2px solid #795a39;color:var(--forest)}#hud #corner #walletChip button:last-child{background:var(--amber);color:#49321e;border:2px solid #674728}
 .voucher{text-align:left;margin:10px 0}.voucher>b{display:block;font:700 17px/1.3 Georgia}.voucher dl{display:grid;grid-template-columns:62px 1fr;gap:3px 10px;margin:9px 0 0;font-size:13px}.voucher dt{font-weight:750;color:#996238}.voucher dd{margin:0;overflow-wrap:anywhere}.voucher code{font:700 18px monospace;letter-spacing:2px}.voucher .used{margin:9px 0 0;font-weight:750;color:#247662}
 .sandbox{position:sticky;top:-18px;background:#853331;color:#fff;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:700;z-index:1}
 .line{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:6px 0;border-bottom:1px solid #e4d5b0}.line small{letter-spacing:0!important;text-transform:none}.line button{white-space:nowrap}.total{font-weight:800;font-size:18px}
-.cardFields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.cardFields label{font-size:12px}.cardFields label:first-child{grid-column:1/-1}.cardFields input{display:block;width:100%}.fine{font-size:12px;color:#735f41}
+#depositAmounts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+#depositAmounts button{padding:10px 2px;margin:0}
+#depositMethod{width:100%;padding:12px;margin:6px 0 16px}
+#depositValue{width:100%;font-size:22px;margin:6px 0}
+#depositError{color:#932a22}
+.depositActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.depositActions #confirmDeposit{grid-column:1/-1}
+.payPreview{margin:14px 0;border-radius:15px;padding:16px;background:#114a47;color:#fff9e9}
+.payPreview header,.payPreview footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.payPreview header{font-weight:bold;font-size:18px}
+.payPreview header span{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#ffe099}
+.payPreview footer{margin-top:20px;font-size:14px}
+.payPreview .chip{display:block;width:32px;height:23px;border-radius:5px;background:#f8cf79;border:2px solid #dab064;margin-top:14px}
+.payPreview.walletSheet{background:#fff;color:#15252b;border:1px solid #cbb996}
+.walletSheet header span{color:#47635d}
+.walletSheet footer{border-top:1px solid #d7dedd;padding-top:12px;margin-top:12px}
+.walletSheet .sampleCard{display:inline-block;width:36px;height:23px;margin-right:8px;background:#114a47;border-radius:4px;vertical-align:middle;box-shadow:inset 0 -5px #f8cf79}
+.pierAddress{user-select:text;font-weight:bold}
+.orderTabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.orderTabs button{flex:1;white-space:nowrap;padding:8px}
+.mealRow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #dbc9a7}
+.mealRow>span{flex:1;min-width:0}
+.mealRow em{display:block;font-size:13px;font-style:normal;color:#735f41}
+.mealRow button{white-space:nowrap}
+#panel .orderShop{margin:18px 0 2px;font:700 19px Georgia;color:var(--forest)}
+#panel .orderShop button{float:right;font:600 12px Arial;padding:4px 8px;margin:0}
+#panel .orderMethods{display:flex;flex-wrap:wrap;gap:4px}
+#panel .orderMethods button{flex:auto;padding:10px 6px;font-size:14px}
+.fine{font-size:12px;color:#735f41}
 @media(min-width:801px) and (max-width:1300px){#views{bottom:125px}}
-@media(max-width:800px),(pointer:coarse){#hud #corner #coinChip button{padding:6px 7px;font-size:11px}}`
-document.head.append(coinStyle)
-$('corner').insertAdjacentHTML('beforeend','<div id="coinChip"><button onclick="coinWallet()" title="Coin wallet"></button><button onclick="rechargeMenu()">Recharge</button></div>')
-$('views').insertAdjacentHTML('afterbegin','<button id="shopBtn" class="gold" hidden onclick="storefront(s.room)">🛍 Shop</button>')
+@media(max-width:800px),(pointer:coarse){#hud #corner #walletChip button{padding:6px 7px;font-size:11px}}`
+document.head.append(walletStyle)
+$('corner').insertAdjacentHTML('beforeend','<div id="walletChip"><button onclick="cadWallet()" title="Demo CAD wallet"></button><button onclick="depositMenu()">Deposit</button></div>')
+$('views').insertAdjacentHTML('afterbegin','<button id="shopBtn" class="gold" onclick="s.room<0?foodShops():storefront(s.room)">🛍 Shop</button>')
 
-function today(){return new Date().toLocaleDateString('en-CA')}
-function coins(n){return '<i class="coin" aria-hidden="true"></i>'+n.toLocaleString('en-CA')}
 function money(c){return '$'+(c/100).toFixed(2)}
 function stamp(t){return new Date(t).toLocaleString('en-CA',{dateStyle:'medium',timeStyle:'short'})}
-function earn(n,label){
- s.coins+=n;s.tx=[{n,label,at:Date.now()},...s.tx].slice(0,30);save();coinHud()
+function recordPayment(cents,label){
+ s.balanceCents+=cents
+ s.payments=[{cents,label,at:Date.now()},...s.payments].slice(0,30)
+ save();walletHud()
 }
-function coinHud(){
- if(s.lastVisit!==today()){s.lastVisit=today();earn(25,'Daily visit bonus');msg('+25 Harbour Coins · daily visit')}
- $("coinChip").firstChild.innerHTML=coins(s.coins)
- $('shopBtn').hidden=s.room<0
-}
-// One story payout per quest per day, so replays cannot be farmed.
-function questCoins(i){
- if(s.questDay[i]===today())return 0
- s.questDay={...s.questDay,[i]:today()};earn(150,'Story quest · '+names[i]);return 150
+function walletHud(){
+ $('walletChip').firstChild.textContent=money(s.balanceCents)+' CAD'
+ $('shopBtn').textContent=s.room<0?'Food & drinks':'🛍 Shop'
 }
 
 function voucherCode(seed){
@@ -57,62 +77,129 @@ function questVoucher(i){
 }
 function purchaseVoucher(p){
  let item=STOCK[p.shop][p.k]
- return voucher(p.shop,item[0]+'<br><small>'+item[3]+'</small>',{code:p.code,at:p.at,used:p.at},'Handed over at the counter. Show this code if asked.','One item per voucher')
+ return voucher(p.shop,item[0]+'<br><small>'+item[3]+'</small>',{code:p.code,at:p.at,used:p.at},p.remote?'Delivered to My items in the game.':'Handed over at the counter. Show this code if asked.','One item per voucher')
 }
 
-function coinWallet(){
- pop(coins(s.coins),'<p>'+btn('Recharge','rechargeMenu()','gold')+btn('My items ('+s.items.length+')','myItems()')+btn('My rewards','wallet()')+'</p><h3>Recent transactions</h3>'+(s.tx.slice(0,10).map(t=>'<div class="line"><span>'+t.label+'<small>'+stamp(t.at)+'</small></span><b>'+(t.n>0?'+':'−')+Math.abs(t.n).toLocaleString('en-CA')+'</b></div>').join('')||'<p>Nothing yet.</p>')+'<p class="fine">Harbour Coins are a demo game currency with no cash value.<br>Earn: +150 per story quest (once a day each), +75 per seasonal win, +25 first visit of the day.</p>','Harbour Coins · Wallet')
+function cadWallet(){
+ pop(money(s.balanceCents)+' CAD',demoNotice()+'<p>'+btn('Deposit','depositMenu()','gold')+btn('My items ('+s.items.length+')','myItems()')+btn('My rewards','wallet()')+'</p><h3>Recent activity</h3><div id="ledger"></div>','My wallet')
+ const ledger=$('ledger')
+ if(!s.payments.length)ledger.textContent='No deposits or purchases yet.'
+ for(const t of s.payments.slice(0,10)){
+  const row=document.createElement('div')
+  row.className='line'
+  const label=document.createElement('span'),date=document.createElement('small'),amount=document.createElement('b')
+  date.textContent=stamp(t.at);label.append(t.label,date)
+  amount.textContent=(t.cents>0?'+':'−')+money(Math.abs(t.cents))
+  row.append(label,amount);ledger.append(row)
+ }
 }
 function myItems(){
- pop('My items',(s.items.map((p,n)=>{let item=STOCK[p.shop][p.k];return '<div class="line"><span>'+item[0]+'<small>'+item[2]+' · '+shops[p.shop]+' · '+p.code+'</small></span>'+btn('Voucher','showItem('+n+')')+'</div>'}).join('')||'<p>No purchases yet. Step into any shop and choose Shop.</p>')+'<p>'+btn('Back to wallet','coinWallet()')+btn('My journal','memories()')+'</p>','Inventory')
+ pop('My items',(s.items.map((p,n)=>{let item=STOCK[p.shop][p.k];return '<div class="line"><span>'+item[0]+'<small>'+item[2]+' · '+shops[p.shop]+' · '+p.code+'</small></span>'+btn('Voucher','showItem('+n+')')+'</div>'}).join('')||'<p>No purchases yet. Choose Food &amp; drinks or visit a shop.</p>')+'<p>'+btn('Back to wallet','cadWallet()')+btn('My journal','memories()')+'</p>','Inventory')
 }
-function showItem(n){pop('Your voucher',purchaseVoucher(s.items[n])+btn('Back to my items','myItems()'),'Harbour Coins purchase')}
-
-let rechargeBack='coinWallet()'
-function rechargeMenu(back='coinWallet()'){
- rechargeBack=back
- pop('Recharge coins',sandboxBanner()+'<p>Balance '+coins(s.coins)+'</p>'+PACKS.map(([n,c,tag],k)=>'<div class="line"><span><b>'+coins(n)+'</b> '+(tag?'<small>'+tag+' bonus value</small>':'')+'</span>'+btn(money(c)+' CAD','sbxCheckout('+k+')','gold')+'</div>').join('')+'<p class="fine">Prices in CAD, before 13% HST.</p>'+btn('Back',rechargeBack),'Harbour Coins')
-}
-function sandboxBanner(){return '<div class="sandbox">SANDBOX CHECKOUT — demo only. No real charge. No card details are collected, stored or sent.</div>'}
-function packTotal(k){let c=PACKS[k][1],tax=Math.round(c*.13);return [c,tax,c+tax]}
-function sbxCheckout(k){
- let [sub,tax,total]=packTotal(k)
- let field=(label,value)=>'<label>'+label+'<input readonly tabindex="-1" value="'+value+'"></label>'
- pop('Checkout',sandboxBanner()+'<h3>Order summary</h3><div class="line"><span>'+coins(PACKS[k][0])+' pack</span><span>'+money(sub)+'</span></div><div class="line"><span>Subtotal</span><span>'+money(sub)+'</span></div><div class="line"><span>HST (13%)</span><span>'+money(tax)+'</span></div><div class="line total"><span>Total (CAD)</span><span>'+money(total)+'</span></div><div class="cardFields">'+field('Test card number','4242 4242 4242 4242')+field('Expiry','12/30')+field('CVC','123')+'</div><p><button id="sbxPay" class="gold" onclick="sbxPay('+k+')">Pay '+money(total)+' (sandbox)</button>'+btn('Cancel','rechargeMenu(rechargeBack)')+'</p>','Harbour Coins · Sandbox')
-}
-function sbxPay(k){
- let button=$('sbxPay')
- button.disabled=true;button.textContent='Processing…'
- setTimeout(()=>{
-  // Closing or leaving the checkout cancels the sandbox payment.
-  if(!openUI()||$('sbxPay')!==button)return
-  let n=PACKS[k][0],id='SBX-'+Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'0')
-  earn(n,'Recharge (sandbox) · '+id);cue('win')
-  pop('Receipt',sandboxBanner()+'<div class="line"><span>Transaction</span><b>'+id+'</b></div><div class="line"><span>Pack</span><span>'+coins(n)+'</span></div><div class="line"><span>Total (CAD, incl. HST)</span><span>'+money(packTotal(k)[2])+'</span></div><div class="line total"><span>New balance</span><span>'+coins(s.coins)+'</span></div><p class="fine">In a live version, payments would be processed by a licensed provider such as Stripe; purchases by minors would require a guardian.</p>'+btn('Done',rechargeBack,'gold'),'Sandbox payment complete')
- },1000)
+function showItem(n){
+ const p=s.items[n],food=STOCK[p.shop][p.k][4]
+ pop('Your voucher',purchaseVoucher(p)+(p.method?'<p>'+money(p.price)+' CAD · '+p.method+' (demo)</p>':'')+(food?btn('Carry again','s.snack='+foodItems.indexOf(food)+';save();closeUI()','gold'):'')+btn('Back to my items','myItems()'),'In-game purchase')
 }
 
+function demoNotice(){
+ return '<div class="sandbox">Demo wallet · No real money moves. No payment details are collected.</div>'
+}
+function paymentPreview(method,payee=''){
+ if(method==='Credit or debit card'){
+  return '<div class="payPreview"><header>PixelToronto<span>Demo card</span></header><i class="chip" aria-hidden="true"></i><footer>Credit or debit card<b>•••• 4242</b></footer></div>'
+ }
+ return '<div class="payPreview walletSheet"><header>'+method+'<span>Demo preview</span></header><footer><span><i class="sampleCard" aria-hidden="true"></i>Sample card</span><b>•••• 4242</b></footer><footer>'+(payee?'Order from':'Deposit to')+'<b>'+(payee||'PixelToronto')+'</b></footer></div>'
+}
+const methods=['Credit or debit card','Apple Pay','Google Pay']
+function depositMenu(shop=-1,shortfall=0,filter=-1){
+ const back=filter>=0?'foodShops('+filter+')':shop<0?'cadWallet()':'storefront('+shop+')'
+ const presets=[500,1000,2000,5000]
+ pop('Deposit funds',demoNotice()+'<p>Current balance <b>'+money(s.balanceCents)+' CAD</b></p>'+
+  '<label for="depositValue">Amount in Canadian dollars</label><input id="depositValue" inputmode="decimal" autocomplete="off" maxlength="7">'+
+  '<div id="depositAmounts">'+presets.map(n=>'<button>$'+n/100+'</button>').join('')+'</div>'+
+  '<label for="depositMethod">Payment method (simulation)</label><select id="depositMethod">'+methods.map(m=>'<option>'+m+'</option>').join('')+'</select>'+
+  '<div id="depositError" role="alert"></div><button id="reviewDeposit" class="gold">Review deposit</button>'+btn('Cancel',back),'Wallet · CAD')
+ const input=$('depositValue'),method=$('depositMethod')
+ input.value=((shortfall||1000)/100).toFixed(2)
+ ;[...$('depositAmounts').children].forEach((b,i)=>b.onclick=()=>{input.value=(presets[i]/100).toFixed(2);$('depositError').textContent=''})
+ $('reviewDeposit').onclick=()=>{
+  const raw=input.value.trim().replace(',','.')
+  const cents=Math.round(Number(raw)*100)
+  if(!/^\d{1,4}(?:\.\d{1,2})?$/.test(raw)||cents<1||cents>100000){
+   $('depositError').textContent='Enter $0.01 to $1,000.00, with up to two decimal places.'
+   return
+  }
+  const selected=method.selectedIndex
+  const row=(title,detail)=>'<div class="line"><span>'+title+'</span><b>'+detail+'</b></div>'
+  pop('Review deposit',demoNotice()+paymentPreview(methods[selected])+row('Deposit',money(cents)+' CAD')+row('Balance after deposit',money(s.balanceCents+cents))+
+   '<p class="depositActions"><button id="confirmDeposit" class="gold">Simulate deposit of '+money(cents)+'</button><button id="editDeposit">Edit</button>'+btn('Cancel',back)+'</p>','Demo checkout')
+  $('editDeposit').onclick=()=>{depositMenu(shop,cents,filter);$('depositMethod').selectedIndex=selected}
+  $('confirmDeposit').onclick=function(){
+   if(!this.isConnected||this.disabled||!openUI())return
+   this.disabled=true
+   recordPayment(cents,'Deposit · '+methods[selected]);cue('win')
+   pop('Deposit complete',demoNotice()+row('Method',methods[selected])+row('Added',money(cents)+' CAD')+row('Available balance',money(s.balanceCents)+' CAD')+
+    '<p>'+btn(filter>=0?'Back to menu':shop<0?'View wallet':'Back to shop',back,'gold')+btn('Close','closeUI()')+'</p>','Demo receipt')
+  }
+ }
+}
+
+const drinkNames=new Set(['Cocoa','Flat white','Mocha','Hot cider','Lemonade'])
+function menuType(item){
+ return item[2]==='Food'&&drinkNames.has(item[4])?'Drinks':item[2]
+}
+function foodShops(filter=0){
+ const categories=['All','Food','Drinks']
+ const tabs=categories.map((t,n)=>btn(t,'foodShops('+n+')',filter===n?'gold':'')).join('')
+ const menu=STOCK.map((list,i)=>{
+  const rows=list.map((item,k)=>{
+   if(item[2]!=='Food'||filter&&menuType(item)!==categories[filter])return ''
+   return '<div class="mealRow"><span><b>'+item[0]+'</b><em>'+item[3]+'</em></span>'+btn(money(item[1]),'buy('+i+','+k+','+filter+')','gold')+'</div>'
+  }).join('')
+  return rows?'<h3 class="orderShop">'+btn('Visit','go('+i+')')+shops[i]+'</h3>'+rows:''
+ }).join('')
+ pop('Food & drinks','<p>Order anywhere in the game. Tap a price to review. Your item arrives in your hand.</p>'+
+  btn('Real pickup & delivery','pickup()')+btn('Transport','transportMenu()')+
+  '<div class="orderTabs">'+tabs+'</div>'+menu+'<p class="fine">Demo prices in CAD. No actual orders or charges.</p>','Game menu · '+money(s.balanceCents)+' CAD')
+}
 function storefront(i,tab=0){
  if(i<0)return
- let tabs='<p>'+['In-game shop','Real store'].map((t,n)=>btn(t,'storefront('+i+','+n+')',tab===n?'gold':'')).join('')+'</p>'
- let body
- if(!tab){
-  body='<p>Balance <b>'+coins(s.coins)+'</b> '+btn('Recharge','rechargeMenu(&quot;storefront('+i+')&quot;)')+'</p>'+['Food','Souvenirs','Postcards'].map(cat=>{
-   let list=STOCK[i].map((item,k)=>[item,k]).filter(([item])=>item[2]===cat)
-   return list.length?'<h3>'+cat+'</h3>'+list.map(([item,k])=>'<div class="line"><span>'+item[0]+'<small>'+item[3]+'</small></span>'+btn(coins(item[1]),'buy('+i+','+k+')')+'</div>').join(''):''
-  }).join('')+'<p class="fine">In-game demo items paid with Harbour Coins. No cash value.</p>'
- }else{
-  body=i?'<p>Concept storefront — a partner store would connect its online ordering and delivery here.</p><p>'+['Order online','Get it delivered'].map(t=>'<button disabled>'+t+' (sample)</button>').join('')+'</p>':'<h3>BeaverTails · Pier 6</h3><p>145 Queens Quay West</p>'+external('Order on the official site',order.online)+'<p><b>Get it delivered</b></p>'+external('Uber Eats','https://www.ubereats.com/ca/search?q=BeaverTails%20Queens%20Quay')+external('DoorDash','https://www.doordash.com/search/store/beavertails%20toronto/')
-  body+='<p><b>Real purchases happen on the store\'s or delivery service\'s own website. No payment happens in this game.</b></p>'
- }
+ if(tab)return pickup()
+ const tabs=btn('Food & drinks','foodShops()','gold')+(i===0?btn('Real pickup & delivery','pickup()'):'')
+ const body=demoNotice()+'<p>Balance in CAD <b>'+money(s.balanceCents)+'</b> '+btn('Deposit','depositMenu('+i+')')+'</p>'+
+ ['Food','Drinks','Souvenirs','Postcards'].map(cat=>{
+  const list=STOCK[i].map((item,k)=>[item,k]).filter(([item])=>menuType(item)===cat)
+  return list.length?'<h3>'+cat+'</h3>'+list.map(([item,k])=>'<div class="mealRow"><span>'+item[0]+'<em>'+item[3]+'</em></span>'+btn(money(item[1]),'buy('+i+','+k+')')+'</div>').join(''):''
+ }).join('')
  pop(shops[i],tabs+body+'<p class="fine">'+DISCLAIMER+'</p>',i?'Storefront · Fictional shop':'Storefront · Concept partnership (not affiliated)')
 }
-function buy(i,k){
- let [name,price,cat,,food]=STOCK[i][k]
- if(s.room!==i)return msg('Step into '+shops[i]+' to buy')
- if(s.coins<price)return pop('Not enough coins','<p>'+name+' costs '+coins(price)+'. You have '+coins(s.coins)+'.</p>'+btn('Recharge','rechargeMenu(&quot;storefront('+i+')&quot;)','gold')+btn('Back to shop','storefront('+i+')'),'Not enough coins · Recharge')
- let at=Date.now(),p={shop:i,k,at,code:voucherCode('buy'+i+'.'+k+':'+at+':'+s.items.length)}
- s.items=[p,...s.items];earn(-price,name+' · '+shops[i]);cue('win')
+function buy(i,k,filter=-1,method=-1){
+ const [name,price,cat]=STOCK[i][k]
+ if(cat!=='Food'&&s.room!==i)return msg('Step into '+shops[i]+' to buy')
+ const back=filter>=0?'foodShops('+filter+')':'storefront('+i+')'
+ const due=price-s.balanceCents
+ const direct=method>=0
+ let body=demoNotice()+'<h3>'+name+' · '+money(price)+' CAD</h3>'
+ if(cat==='Food'){
+  body+='<p>Choose a demo payment method. Your order goes straight to My items.</p><div class="orderMethods">'+
+   ['Wallet',...methods].map((label,n)=>btn(label,'buy('+i+','+k+','+filter+','+(n-1)+')',method===n-1?'gold':'')).join('')+'</div>'
+ }
+ if(direct)body+=paymentPreview(methods[method],shops[i])+'<p>Your wallet balance stays at '+money(s.balanceCents)+'.</p>'
+ else if(due>0)body+='<p>Your wallet has '+money(s.balanceCents)+'.</p>'+btn('Deposit '+money(due),'depositMenu('+i+','+due+','+filter+')','gold')
+ else body+='<p>Remaining wallet balance '+money(-due)+'</p>'
+ if(direct||due<=0)body+=btn((direct?'Simulate payment of ':'Buy for ')+money(price),'completePurchase('+i+','+k+','+filter+','+method+')','gold')
+ pop('Review order',body+btn('Cancel',back),shops[i]+' · Demo CAD')
+}
+function completePurchase(i,k,filter=-1,method=-1){
+ const [name,price,cat,,food]=STOCK[i][k]
+ const direct=method>=0
+ if(cat!=='Food'&&(s.room!==i||direct))return
+ if(direct?!methods[method]:s.balanceCents<price)return
+ let at=Date.now(),p={shop:i,k,at,remote:s.room!==i,method:direct?methods[method]:'Wallet',price,code:voucherCode('buy'+i+'.'+k+':'+at+':'+s.items.length)}
+ s.items=[p,...s.items]
+ if(direct)save()
+ else recordPayment(-price,name+' · '+shops[i])
+ cue('win')
  let got
  if(cat==='Food'){
   s.snack=foodItems.indexOf(food);save()
@@ -122,5 +209,5 @@ function buy(i,k){
  }else{
   saveMemory('Keepsake',name+' · '+shops[i],null,p.code+at);got='Added to My items and your journal.'
  }
- pop('Receipt',purchaseVoucher(p)+'<p>'+got+'</p><p>Paid '+coins(price)+' · Balance '+coins(s.coins)+'</p>'+btn('Keep shopping','storefront('+i+')','gold')+btn(cat==='Postcards'?'View postcards':'My items',cat==='Postcards'?'postcards()':'myItems()')+btn('Close','closeUI()'),shops[i]+' · Harbour Coins')
+ pop('Receipt',purchaseVoucher(p)+'<p>'+got+'</p><p>Paid '+money(price)+' CAD via '+p.method+' · Wallet '+money(s.balanceCents)+'</p>'+btn('Keep shopping',filter>=0?'foodShops('+filter+')':'storefront('+i+')','gold')+btn(cat==='Postcards'?'View postcards':'My items',cat==='Postcards'?'postcards()':'myItems()')+btn('Close','closeUI()'),shops[i]+' · Demo CAD')
 }

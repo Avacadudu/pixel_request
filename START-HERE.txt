@@ -5,6 +5,12 @@ Open PixelToronto.html in a desktop browser with WebGL. The game, art and audio 
 
 WASD or arrows move. Shift runs, Space jumps, E interacts, V changes perspective, and dragging looks around. Scroll to zoom in third person. Press H or click Wave to greet someone nearby. Press B to cheer. The Friends menu also has both gestures. Use M for the map, Q for quests, R for rewards, T or Enter for chat and Escape for the menu. Tap your portrait to change outfits. On mobile, use the joystick and on-screen buttons.
 
+WALLET
+Tap Deposit to simulate adding Canadian dollars by card, Apple Pay or Google Pay. Open Shop inside a store to review prices and confirm purchases. Tap the balance for recent activity. This is a local demo. No money is transferred or payment details collected.
+
+FOOD AND TRANSPORT
+Menu > Food & drinks lets you order anywhere. Tap a price to review, then use the demo wallet or simulate a direct card, Apple Pay or Google Pay purchase. Use My items > Voucher > Carry again to hold a previous purchase. Menu > Transport has in-game rides and a separate section with links for real travel. Confirm any real orders or rides outside the game.
+
 DEMO
 Select Play demo or press P, then Start fresh demo. Each run has its own fresh wallet. Press E to speak to June and accept the ferry order. Match three pairs of pastry boxes. Select Meet June at the counter, press E and ask to redeem. Choose an in-game item or a postcard saved to your journal. Until that choice the reward remains unredeemed. Return to regular play from Demo controls. Reopening the game restores regular play.
 

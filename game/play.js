@@ -1,9 +1,12 @@
-const fresh=()=>({x:0,z:5,name:'Maya',iris:'#75462c',shirt:'#ce4050',hair:'#3c2524',skin:'#ffc092',style:1,cap:false,accent:'#ffc85a',pants:'#344565',shoes:'#ce4050',accessory:0,bag:true,room:-1,fast:false,weather:0,season:1,live:false,volume:.23,clothes:0,time:3,low:false,friend:false,coins:0,tx:[],items:[],questDay:{},lastVisit:'',stats:xs.map(()=>({visits:0,stage:0,claim:0,refs:0,paid:0,paused:false}))})
+const fresh=()=>({x:0,z:5,name:'Maya',iris:'#75462c',shirt:'#ce4050',hair:'#3c2524',skin:'#ffc092',style:1,cap:false,accent:'#ffc85a',pants:'#344565',shoes:'#ce4050',accessory:0,bag:true,room:-1,fast:false,weather:0,season:1,live:false,volume:.23,clothes:0,time:3,low:false,friend:false,balanceCents:0,payments:[],items:[],stats:xs.map(()=>({visits:0,stage:0,claim:0,refs:0,paid:0,paused:false}))})
 let s=fresh();try{s={...s,...JSON.parse(localStorage.ptgame3)};if(s.name==="Alex"&&s.shirt==="#de472b"&&!s.style&&s.cap) Object.assign(s,{name:"Maya",style:1,cap:false,accent:'#ffc85a',pants:'#344565',shoes:'#ce4050',accessory:0,bag:true,shirt:"#ce4050"})}catch{}
 if(s.fast){
  try{let stored=JSON.parse(localStorage.ptPrior);s={...fresh(),...stored}}catch{s=fresh()}
 }
-function extendSave(){s.stats=fresh().stats.map((empty,i)=>({...empty,...s.stats[i],paused:false}))}
+function extendSave(){
+ // Retain progress and owned items without converting legacy rewards into dollars.
+ delete s.coins;delete s.tx;delete s.questDay;delete s.lastVisit
+ s.stats=fresh().stats.map((empty,i)=>({...empty,...s.stats[i],paused:false}))}
 extendSave()
 let player,buddy,keys={},zoom=1,yaw=0,joy=[0,0],timer,toast,focusId=0,period=7,active=-1,mode=false,elapsed=0,seat=false
 const names=['The ferry order','Perfect pour','Postcard rescue','Petal parade','Signal school'],owners=['June','Theo','Mira','Asha','Finn'],rewards=['1 free Classic cinnamon sugar pastry (regular) with any drink','1 free size upgrade, 12 oz to 16 oz, on a latte or flat white','20% off 1 waterfront art print (8 × 10 in)','1 complimentary red rose stem (about 50 cm)','1 folded pocket harbour chart (A5)'],products=['Honey latte','Cappuccino','Waterfront print','Bouquet','Compass'],prices=[6,5,20,12,12]
@@ -25,13 +28,13 @@ function target(){
  return i<0?null:[xs[i],-2.7,shops[i],i]
 }
 function update(){town.visible=s.room<0;inside.visible=!town.visible;if(!seat&&!driving&&!sailing&&!liftMode&&!aboard)recover();save();rooms.forEach((g,i)=>g.visible=s.room==i);$('who').textContent=s.name;$('level').textContent='Lv '+(1+done())+'   '+done()*100+' XP';$('fill').style.width=10+done()*30+'%';$('demo').textContent=s.fast?'▷  Demo controls':'▷  Play demo'
-$('exit').hidden=s.room<0;coinHud();let a=target();$('track').innerHTML='<small>'+(a?names[a[3]]:'District complete')+'</small>'+(a?a[2]:'View journal');resize()}
+$('exit').hidden=s.room<0;walletHud();let a=target();$('track').innerHTML='<small>'+(a?names[a[3]]:'District complete')+'</small>'+(a?a[2]:'View journal');resize()}
 function go(i){cue("door");resetView();seat=false;s.room=i;s.x=-1.12;s.z=2.1;yaw=0;zoom=1;s.stats[i].visits++;closeUI();player.rotation.y=Math.PI}
 function leave(){resetView();let i=s.room;if(i<0)return;s.room=-1;s.x=xs[i];s.z=-2;player.rotation.y=0;zoom=1;yaw=0;closeUI()}
 function settings(){pop('Settings',btn('Lighting','lightingMenu()')+btn(s.muted?'Unmute sound':'Mute sound','s.muted=!s.muted;setVolume();save();settings()')+btn('Sound test','testSound()')+liveSetting()+seasonSettings()+'<p>Weather</p>'+weatherLabels.map((a,i)=>btn(a,'s.weather='+i+';closeUI()',s.weather===i?'gold':'')).join('')+'<p>Time of day</p>'+['Day','Sunset','Night','Cycle'].map((a,i)=>btn(a,'s.time='+i+';closeUI()',!s.live&&s.time==i?'gold':'')).join('')+'<hr>'+btn(s.low?'Enable shadows':'Performance mode','s.low=!s.low;closeUI()')+btn('Fullscreen','full()')+btn('Reset game','resetAsk()')+'<p class="fine">'+DISCLAIMER+'</p>')}
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>msg('Use browser fullscreen'));else msg('Use browser fullscreen')}
 function friends(){pop('Friends',btn('Play together','together.menuRoom()','gold')+'<p>Sam knows the best shortcuts along the lake. Invite Sam to walk with you or ask about your next stop.</p>'+btn(s.friend?'End walk':'Invite Sam','s.friend=!s.friend;closeUI()')+btn('Chat with Sam','localChat(localNames[0],0)')+btn('Wave','closeUI();gesture(1);msg(\'You wave to the neighbourhood\')')+btn('Cheer','closeUI();gesture(2)')+btn('Need a clue?','closeUI();msg(\'Sam: Check your map for the gold circle.\')'))}
-function awards(){pop('Harbourfront '+done()+'/5',btn('My postcards','postcards()')+'<p>'+festivals.filter((n,i)=>s.badges?.[i]).map(n=>'★ '+n).join(' · ')+'</p>'+names.map((n,i)=>'<p>'+ (s.stats[i].code?'★ '+['Honey pin','Coffee bean pin','Art collector pin','Garden pin','Sailing pin'][i]:'◇ '+n)+'</p>').join('')+'<hr><p>First visit each day: +25 Harbour Coins.</p>'+btn('Open journal','journal()'))}
+function awards(){pop('Harbourfront '+done()+'/5',btn('My postcards','postcards()')+'<p>'+festivals.filter((n,i)=>s.badges?.[i]).map(n=>'★ '+n).join(' · ')+'</p>'+names.map((n,i)=>'<p>'+ (s.stats[i].code?'★ '+['Honey pin','Coffee bean pin','Art collector pin','Garden pin','Sailing pin'][i]:'◇ '+n)+'</p>').join('')+'<hr><p>Complete shop stories for vouchers and seasonal challenges for badges.</p>'+btn('Open journal','journal()'))}
 function drawMap(el,large){
  const c=el.getContext('2d'),w=el.width,h=el.height,X=x=>(x+84)*w/182,Y=z=>(z+70)*h/132
  function rect(x,z,dx,dz,col){c.fillStyle=col;c.fillRect(X(x),Y(z),dx*w/182,dz*h/132)}
@@ -67,7 +70,7 @@ function atlas(){pop('Harbourfront','<canvas id=map width=840 height=370></canva
 function journal(){pop('Quest journal',(s.geeseSeen?'<p>Field notes · Canada goose spotted</p>':'')+names.map((a,i)=>'<h3>'+a+'</h3>'+shops[i]+' · '+(s.stats[i].code?'Complete':s.stats[i].stage?'In progress':'Available')+' '+btn('Visit','go('+i+')')).join('')+'<hr>'+clue()+'<p>'+btn('Open map','atlas()')+btn('My journal','memories()')+btn('Badges','awards()')+'</p>')}
 function clue(){let a=target();return a&&s.stats[a[3]].stage===2?taskText(a[3]):a?'Meet '+owners[a[3]]+' at '+a[2]+'.':'All souvenirs collected.'}
 let prior
-function pitch(){if(!s.fast){prior=structuredClone(s);try{localStorage.ptPrior=JSON.stringify(s)}catch{}}s={...fresh(),...lookOf(s),volume:s.volume,muted:s.muted,season:s.season,weather:s.weather,time:s.live?s.time:0,low:s.low,welcomed:s.welcomed,live:s.live,liveClock:s.liveClock};s.fast=true;s.coins=300;s.lastVisit=today();restart();go(0)}
+function pitch(){if(!s.fast){prior=structuredClone(s);try{localStorage.ptPrior=JSON.stringify(s)}catch{}}s={...fresh(),...lookOf(s),volume:s.volume,muted:s.muted,season:s.season,weather:s.weather,time:s.live?s.time:0,low:s.low,welcomed:s.welcomed,live:s.live,liveClock:s.liveClock};s.fast=true;restart();go(0)}
 function resume(){try{prior=prior||JSON.parse(localStorage.ptPrior)}catch{}s={...fresh(),...prior};restart()}
 function resetAsk(){pop('Reset this save?',btn('Clear progress','s=fresh();restart()')+btn('Cancel','closeUI()'))}
 function restart(){extendSave();resetView();seat=false;zoom=1;yaw=0;rebuild();closeUI()}

@@ -68,21 +68,46 @@ function onlineLink(a){
  return false
 }
 const order={online:'https://order.online/business/beavertails--queues-de-castors-252961/'}
+const pierAddress='145 Queens Quay West, Toronto, ON M5J 2H4, Canada'
+function pierLinks(){
+ const maps='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(pierAddress)+'&travelmode='
+ return '<h3>BeaverTails · Pier 6</h3><p class="pierAddress">'+pierAddress+'</p>'+
+  '<p>Use this address as your Uber destination. Check your pickup point and fare in Uber.</p>'+
+  btn('Copy address','copyPier(this)')+external('Open Uber','https://m.uber.com/')+
+  external('Transit directions',maps+'transit')+external('Walking directions',maps+'walking')
+}
+async function copyPier(button){
+ try{await navigator.clipboard.writeText(pierAddress);button.textContent='Copied!'}
+ catch{
+  const range=document.createRange();range.selectNodeContents($('panel').querySelector('.pierAddress'))
+  const selection=getSelection();selection.removeAllRanges();selection.addRange(range)
+  button.textContent='Address selected · Copy'
+ }
+}
+function transportMenu(){
+ pop('Getting around','<h3>In the game</h3>'+btn('Ride the 509','boardTram(2)','gold')+btn('Water taxi','taxiMenu(taxiDock)')+btn('Map','atlas()')+
+  '<hr><small>Real travel · External services</small>'+pierLinks()+
+  '<p class="fine">The game never books a ride or shares your location. Confirm any trip and payment in the external service.</p>','Harbourfront · Transport')
+}
 function pickup(){
- pop('Toronto Waterfront','<h3>BeaverTails · Pier 6</h3><p>145 Queens Quay West. Check pickup availability and prices with the store. In-game rewards do not apply to real orders.</p>'+external('Check ordering options',order.online)+external('Store details','https://beavertails.com/stores/toronto-waterfront')+'<p><a href="tel:+14163608245">416-360-8245</a></p><p class="fine">Real purchases happen on the store’s or delivery service’s own website. No payment happens in this game.</p><p class="fine">'+DISCLAIMER+'</p>','Order with the business')
+ pop('Pickup & delivery','<p>Real orders and rides are separate from your demo wallet. Confirm the location, menu, availability and price on the service’s website.</p>'+
+  external('Order from BeaverTails',order.online)+external('Search Uber Eats','https://www.ubereats.com/ca/search?q=BeaverTails%20Queens%20Quay')+
+  external('Search DoorDash','https://www.doordash.com/search/store/beavertails%20toronto/')+
+  external('Store details','https://beavertails.com/stores/toronto-waterfront')+'<hr>'+pierLinks()+
+  '<p><a href="tel:+14163608245">416-360-8245</a></p><p class="fine">'+DISCLAIMER+' No orders or rides are placed by the game.</p>'+btn('Back to game menu','foodShops()'),'Real services · Opens external sites')
 }
 function finish(i){
  const a=s.stats[i]
- if(a.code){let n=questCoins(i);wallet(i);if(n)msg('+'+n+' Harbour Coins');return}
- saveMemory('Keepsake',names[i]+' · '+shops[i],null,'story'+i);a.stage=5;a.code='earned';a.paid=0;delete a.v;let got=questCoins(i);update();cue('win')
- pop('Quest complete!','<p>'+endings[i]+'</p>'+(got?'<p><b>+'+got+' Harbour Coins</b></p>':'')+questVoucher(i)+'<p>'+btn('Meet '+owners[i]+' at the counter','meetServer('+i+')','gold')+btn('Make a symbolic pledge (no money)','donations()')+btn('Save for later','closeUI()')+'</p>','+100 XP  /  '+shops[i])
+ if(a.code)return wallet(i)
+ saveMemory('Keepsake',names[i]+' · '+shops[i],null,'story'+i);a.stage=5;a.code='earned';a.paid=0;delete a.v;update();cue('win')
+ pop('Quest complete!','<p>'+endings[i]+'</p>'+questVoucher(i)+'<p>'+btn('Meet '+owners[i]+' at the counter','meetServer('+i+')','gold')+btn('Make a symbolic pledge (no money)','donations()')+btn('Save for later','closeUI()')+'</p>','+100 XP  /  '+shops[i])
 }
 function meetServer(i){go(i);s.x=0;s.z=1.43;update();msg('Press E to speak with '+owners[i])}
 function wallet(i){
  if(i==null)return pop('My rewards',shops.map((n,j)=>{
   let a=s.stats[j]
   return '<p><b>'+n+'</b> '+(a.code?btn(a.paid?'Redeemed':'Not redeemed','wallet('+j+')',a.paid?'':'gold'):btn('View quest','go('+j+')'))+'</p>'
- }).join('')+'<hr>'+btn('Coins &amp; items','coinWallet()')+btn('Postcards','postcards()')+btn('Symbolic pledge','donations()')+btn('Real pickup','pickup()'))
+ }).join('')+'<hr>'+btn('Wallet &amp; items','cadWallet()')+btn('Postcards','postcards()')+btn('Symbolic pledge','donations()')+btn('Real pickup','pickup()'))
  let a=s.stats[i]
  if(!a?.code)return journal()
  let atCounter=s.room===i&&s.z<3.6
@@ -125,8 +150,8 @@ function festival(){
  function endRound(won){
   clearInterval(timer);active=-1
   if(won){
-   saveMemory('Keepsake',theme,null,'fest'+season);s.badges??={};s.badges[season]=true;earn(75,'Seasonal win · '+theme);cue('win')
-   pop(theme,'<p>'+goal+' You earned the '+theme+' badge.</p><p><b>+75 Harbour Coins</b></p>'+btn('View collection','awards()','gold')+btn('Play again','festival()'),score+' points')
+   saveMemory('Keepsake',theme,null,'fest'+season);s.badges??={};s.badges[season]=true;cue('win')
+   pop(theme,'<p>'+goal+' You earned the '+theme+' badge.</p>'+btn('View collection','awards()','gold')+btn('Play again','festival()'),score+' points')
   }else pop(theme,'<p>You scored '+score+' / 12. Try for a three-catch streak.</p>'+btn('Try again','festival()','gold'),'Time’s up')
  }
  function advance(){
@@ -157,9 +182,9 @@ function festival(){
 function seasonalPuzzle(k){
  const theme=festivals[k]
  function finishFair(){
-  s.badges??={};s.badges[k]=true;earn(75,'Seasonal win · '+theme);cue('win')
+  s.badges??={};s.badges[k]=true;cue('win')
   saveMemory('Keepsake',theme,null,'fest'+k)
-  pop(theme,'<p>★ You earned the '+theme+' badge.</p><p><b>+75 Harbour Coins</b></p>'+btn('See journal','memories()','gold')+btn('Play again','festival()'),'Waterfront events')
+  pop(theme,'<p>★ You earned the '+theme+' badge.</p>'+btn('See journal','memories()','gold')+btn('Play again','festival()'),'Waterfront events')
  }
  function layout(hint,n,columns){
   pop(theme,'<p>'+hint+'</p><div id="fair"></div><p id="fairStatus"></p>'+btn('Restart','festival()'),'Waterfront events')

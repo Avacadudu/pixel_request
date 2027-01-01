@@ -1,6 +1,6 @@
 # PixelToronto — Harbourfront
 
-**[Play PixelToronto in your browser](https://avacadudu.github.io/pixel_request/PixelToronto.html?v=a0c4a60e7989)**
+**[Play PixelToronto in your browser](https://avacadudu.github.io/pixel_request/PixelToronto.html?v=6bf82b535e80)**
 
 Explore Toronto’s waterfront in a 3D browser game. Ride the 509 streetcar, help local shopkeepers with short quests, and collect in-game rewards. The entire neighbourhood fits in one HTML file you can play offline.
 
@@ -16,6 +16,12 @@ Use **Save cover** on the home screen to download a 1920 × 1080 PNG of the skyl
 
 Progress stays in your browser. Keep using the same browser profile and file location to continue your game. Live weather, external websites and shared chat need a connection.
 
+## Order food and explore the waterfront
+
+Choose **Food & drinks** from the menu or tap **Shop** inside a store. Filter by food or drinks and tap a price to review your order. Use the demo wallet or preview a direct card, Apple Pay or Google Pay purchase without a deposit. In the wallet, open **My items → Voucher → Carry again** to switch items.
+
+**Menu → Transport** offers the in-game 509 streetcar and water taxi. The separate real travel section has walking and transit directions to Pier 6 and an address you can copy into Uber. **Real pickup & delivery** opens the merchant’s ordering page or delivery searches. Confirm any real order or trip in the external service. The game never places an order, books a ride or transfers a wallet balance to another service.
+
 ## Play with a friend
 
 1. Both players open the game, choose **Explore**, then **Menu → Play together**.
@@ -29,6 +35,12 @@ Friends can see each other on foot, in the same shop or on the observation deck.
 ## Talk to neighbours
 
 Approach a neighbour and press **E**. NPCs remember details within the current tab, including a name, pet or preference. They use local dialogue rules and can use the browser’s built-in language model for open-ended questions if it is already installed and available. No model downloads or remote AI accounts are required.
+
+## Try the CAD wallet
+
+Select **Deposit** next to your balance. Choose an amount and preview a card, Apple Pay or Google Pay deposit. Review the amount before confirming. In a shop, select a price to review a purchase or add the exact shortfall.
+
+The wallet simulates Canadian dollars in this browser. It never collects payment details or transfers funds. Prices are examples. An old save keeps items, vouchers and progress, and starts the new wallet at $0.00. Quests award XP and vouchers. Symbolic pledge points stay separate.
 
 ## Try the bakery quest
 

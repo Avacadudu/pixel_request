@@ -39,12 +39,12 @@ article.pause{width:min(570px,95vw)}
 .ribbon{background:var(--forest);color:#fff1c8;justify-content:space-between;padding:9px 14px;font-weight:700;font-size:12px;border-radius:0 0 12px 12px}
 #destinations{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:17px 0}
 #destinations button{margin:0;gap:9px;padding:14px 8px 14px 12px;font-size:14px;background:#fffcf0}
-#destinations button:last-child{grid-column:1/-1;justify-content:center}
+#destinations button{min-width:0}#destinations svg{flex-shrink:0}
 #destinations button:hover{background:#e1efdb;box-shadow:0 3px #95b19c}
 #destinations svg{color:#33736a}
 #destinations button:nth-child(3n+2) svg{color:#b25937}
 #destinations button:nth-child(3n) svg{color:#9c7122}
-.resumeRow{gap:9px}.resumeRow button:first-child{flex:1}
+.resumeRow{gap:6px;flex-wrap:wrap}.resumeRow button:first-child{flex:1}
 .keys{text-align:center;color:#735f41;font-size:12px;margin-top:14px}
 #hud{inset:20px}
 #hud button,#help,#notice{background:#1e4542f5;color:#fff5d9;box-shadow:0 3px #122e2cbd,0 5px 15px #20332c24;border:1px solid #faf1c65c}
